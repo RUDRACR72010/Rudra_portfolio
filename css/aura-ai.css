@@ -1,0 +1,274 @@
+/* ==========================================================================
+   RUDRA.OS // AURA.AI ASSISTANT WIDGET & CHAT MODAL
+   ========================================================================== */
+
+/* Floating AI Orb trigger */
+.aura-orb-trigger {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 9999;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #00f0ff 0%, #8a2be2 70%, #050505 100%);
+  border: 1px solid var(--cyan-core);
+  box-shadow: 0 0 25px rgba(0, 240, 255, 0.45), 0 0 50px rgba(138, 43, 226, 0.3);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  animation: auraFloat 4s ease-in-out infinite;
+}
+
+@keyframes auraFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-8px) scale(1.05); }
+}
+
+.aura-orb-trigger:hover {
+  box-shadow: 0 0 35px rgba(0, 240, 255, 0.8), 0 0 65px rgba(138, 43, 226, 0.5);
+  transform: scale(1.1);
+}
+
+.aura-orb-pulse-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 240, 255, 0.6);
+  animation: auraRingExpand 2.5s infinite linear;
+  pointer-events: none;
+}
+
+@keyframes auraRingExpand {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.aura-orb-icon {
+  width: 26px;
+  height: 26px;
+  color: #fff;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.8));
+}
+
+.aura-orb-tooltip {
+  position: absolute;
+  right: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(11, 16, 23, 0.95);
+  border: 1px solid var(--border-cyan);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--cyan-core);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.aura-orb-trigger:hover .aura-orb-tooltip {
+  opacity: 1;
+}
+
+/* Chat Modal Window */
+.aura-chat-window {
+  position: fixed;
+  bottom: 6.5rem;
+  right: 2rem;
+  z-index: 9998;
+  width: 380px;
+  max-width: calc(100vw - 4rem);
+  height: 520px;
+  max-height: calc(100vh - 8rem);
+  background: rgba(8, 12, 18, 0.94);
+  border: 1px solid var(--border-cyan);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 240, 255, 0.2);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
+  visibility: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.aura-chat-window.active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+}
+
+.aura-header {
+  padding: 1rem 1.25rem;
+  background: rgba(0, 240, 255, 0.08);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.aura-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.aura-avatar-mini {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan-core), var(--violet-core));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  font-weight: 800;
+  font-size: 0.85rem;
+  box-shadow: 0 0 10px var(--cyan-glow);
+}
+
+.aura-title-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.aura-name {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--cyan-core);
+  letter-spacing: 0.05em;
+}
+
+.aura-status {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--emerald-core);
+}
+
+.aura-close-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.3rem;
+  border-radius: 50%;
+  transition: color var(--transition-fast);
+}
+
+.aura-close-btn:hover {
+  color: #fff;
+}
+
+/* Chat History Body */
+.aura-messages {
+  flex: 1;
+  padding: 1.25rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.aura-msg-bubble {
+  max-width: 85%;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.aura-msg-bot {
+  align-self: flex-start;
+  background: rgba(15, 23, 36, 0.85);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-bottom-left-radius: 2px;
+}
+
+.aura-msg-user {
+  align-self: flex-end;
+  background: rgba(0, 240, 255, 0.15);
+  border: 1px solid var(--border-cyan);
+  color: #fff;
+  border-bottom-right-radius: 2px;
+}
+
+/* Suggestion chips inside AURA */
+.aura-suggestions {
+  padding: 0.5rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.aura-chip {
+  background: rgba(0, 240, 255, 0.06);
+  border: 1px solid var(--border-cyan);
+  border-radius: var(--radius-full);
+  padding: 0.25rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--cyan-core);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.aura-chip:hover {
+  background: var(--cyan-core);
+  color: #000;
+}
+
+/* Chat Input Bar */
+.aura-input-bar {
+  padding: 0.75rem 1rem;
+  background: rgba(11, 16, 23, 0.95);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.aura-input {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.85rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: #fff;
+  outline: none;
+}
+
+.aura-input:focus {
+  border-color: var(--cyan-core);
+}
+
+.aura-send-btn {
+  background: var(--cyan-core);
+  border: none;
+  border-radius: var(--radius-sm);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #050505;
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+.aura-send-btn:hover {
+  transform: scale(1.05);
+}

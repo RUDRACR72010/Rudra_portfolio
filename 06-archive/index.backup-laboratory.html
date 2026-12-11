@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rudra Pratap Shrivastava — Software Developer & 3D Digital Laboratory</title>
+  <meta name="description" content="Portfolio of Rudra Pratap Shrivastava, BCA Student, Software Developer, Python Developer, and Web Developer. An immersive full-page 3D digital laboratory experience." />
+  <meta name="keywords" content="Rudra Pratap Shrivastava, Software Developer, Python Developer, Web Developer, BCA, JARVIS AI, Smart Attendance, Three.js, WebGL, Portfolio" />
+  <meta name="theme-color" content="#030708" />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../02-css/style.css" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+</head>
+<body>
+
+  <!-- Full-Page WebGL Canvas -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- Atmospheric Depth Overlays -->
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+  <div class="cur-dot" id="cursor" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       PRELOADER & SYSTEM BOOT SEQUENCE
+       ======================================================================== -->
+  <div id="pre">
+    <div class="pre-in">
+      <div class="pre-brand">
+        <span class="dot"></span>
+        <span>RUDRA.EXE // DIGITAL LAB MATRIX</span>
+      </div>
+      <div class="pre-bar">
+        <i id="pre-fill"></i>
+      </div>
+      <div class="pre-meta">
+        <span id="pre-status">INITIALIZING SYSTEM ENVIRONMENT...</span>
+        <b><span id="pre-pct">0</span>%</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MINIMAL FIXED NAVIGATION
+       ======================================================================== -->
+  <header class="nav" id="nav">
+    <a href="#hero" class="nav-brand" aria-label="Rudra Home">
+      <div class="brand-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+      </div>
+      <span>RUDRA<span class="dot-accent">.DEV</span></span>
+    </a>
+
+    <nav>
+      <ul class="nav-links" id="navlinks">
+        <li><a href="#hero" class="nav-link active">Rudra</a></li>
+        <li><a href="#work" class="nav-link">Work</a></li>
+        <li><a href="#skills" class="nav-link">Skills</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <!-- Procedural Audio Synthesizer (OFF by default) -->
+      <button id="sound-toggle-btn" class="sound-toggle-btn" title="Enable Audio FX" aria-pressed="false" aria-label="Toggle procedural audio sound FX">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span>AUDIO</span>
+      </button>
+
+      <!-- Mobile Hamburger Button -->
+      <button id="nav-burger" class="nav-burger" aria-label="Toggle Menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       PAGE CONTENT CONTAINER (Scroll-Driven Story)
+       ======================================================================== -->
+  <div class="page">
+
+    <!-- ----------------------------------------------------------------------
+         SCENE 01: HERO / OPENING EXPERIENCE
+         ---------------------------------------------------------------------- -->
+    <section class="hero" id="hero" data-cam="0">
+      <div class="hero-top">
+        <div class="hero-badge" data-rv="fade">
+          <span class="pulse-orb"></span>
+          <span>RUDRA.EXE :: LAB MATRIX ONLINE</span>
+        </div>
+
+        <h1 class="hero-title" data-rv="up">
+          RUDRA PRATAP<br />
+          <span class="highlight-line">SHRIVASTAVA</span>
+        </h1>
+
+        <p class="hero-sub" data-rv="up">
+          BCA Student | Software Developer | Python Developer | Web Developer
+        </p>
+
+        <p class="hero-tagline" data-rv="up">
+          "Developer who turns ideas into digital experiences."
+        </p>
+
+        <div class="hero-actions" data-rv="up">
+          <a href="#work" class="btn-primary">
+            <span>EXPLORE WORK</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+          <a href="https://github.com/RUDRACR72010/Rudracr7pratapshrivastava_demo.git" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            <span>VIEW GITHUB</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-foot" data-rv="fade">
+        <div class="hero-cue">
+          <span>SCROLL TO ENTER MATRIX</span>
+          <span class="track"><i></i></span>
+        </div>
+        <div class="sec-tag">
+          NODE: 00 // INITIAL ENTRY
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------------
+         SCENE 02: DEVELOPER IDENTITY
+         ---------------------------------------------------------------------- -->
+    <section class="sec" id="identity" data-cam="1">
+      <div class="sec-head" data-rv="fade">
+        <span class="sec-num">01</span>
+        <span class="sec-rule"></span>
+        <span class="sec-tag">DEVELOPER IDENTITY & PHILOSOPHY</span>
+      </div>
+
+      <div class="identity-grid">
+        <div class="identity-content">
+          <div class="identity-quote" data-rv="up">
+            "Building software with logic, design and curiosity."
+          </div>
+          <div class="identity-text" data-rv="up">
+            <p>
+              I am a Bachelor of Computer Applications (BCA) student focused on software engineering, Python application development, modern web ecosystems, and practical problem solving.
+            </p>
+            <p>
+              To me, code is not merely syntax—it is a systematic craft where computational rigor meets intuitive digital experience. Every project is built from ground-up fundamentals, testing boundaries, and solving real user needs.
+            </p>
+          </div>
+        </div>
+
+        <div class="identity-telemetry" data-rv="up">
+          <div class="telemetry-row">
+            <span class="label">DEVELOPER IDENTITY</span>
+            <span class="value">Rudra Pratap Shrivastava</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="label">ACADEMIC FOUNDATION</span>
+            <span class="value">BCA (Computer Applications)</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="label">CORE SPECIALIZATION</span>
+            <span class="value">Python & Web Engineering</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="label">ENVIRONMENT ARCHITECTURE</span>
+            <span class="value">Three.js / WebGL / Procedural</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="label">EXECUTION DISCIPLINE</span>
+            <span class="value">Logic + Design + Curiosity</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------------
+         SCENE 03: SKILLS LABORATORY
+         ---------------------------------------------------------------------- -->
+    <section class="sec" id="skills" data-cam="2">
+      <div class="sec-head" data-rv="fade">
+        <span class="sec-num">02</span>
+        <span class="sec-rule"></span>
+        <span class="sec-tag">TECHNICAL ENVIRONMENT</span>
+      </div>
+
+      <h2 class="sec-title" data-rv="up">Technologies & Engineering Stack</h2>
+      <p class="sec-desc" data-rv="up">
+        An interactive technical environment. Primary software development languages and ecosystems form the core foundation of my development pipeline.
+      </p>
+
+      <div class="skills-grid" data-rv="up">
+        <!-- Python (Dominant Primary) -->
+        <div class="skill-card primary">
+          <div class="skill-card-top">
+            <div class="skill-icon">PY</div>
+            <span class="skill-level-tag">CORE DOMINANT</span>
+          </div>
+          <h3 class="skill-name">Python</h3>
+          <p class="skill-desc">
+            Primary programming language for system automation, AI assistants, computer vision pipelines, Flask backends, and scripting.
+          </p>
+        </div>
+
+        <!-- Java -->
+        <div class="skill-card">
+          <div class="skill-card-top">
+            <div class="skill-icon">JV</div>
+            <span class="skill-level-tag">OBJECT-ORIENTED</span>
+          </div>
+          <h3 class="skill-name">Java</h3>
+          <p class="skill-desc">
+            Core OOP principles, robust data structures, modular classes, and computational logic.
+          </p>
+        </div>
+
+        <!-- HTML5 & CSS3 -->
+        <div class="skill-card">
+          <div class="skill-card-top">
+            <div class="skill-icon">UI</div>
+            <span class="skill-level-tag">FRONTEND ARCHITECTURE</span>
+          </div>
+          <h3 class="skill-name">HTML5 & CSS3</h3>
+          <p class="skill-desc">
+            Modern semantic markup, responsive flexbox/grid layouts, vanilla CSS design systems, and animations.
+          </p>
+        </div>
+
+        <!-- JavaScript -->
+        <div class="skill-card">
+          <div class="skill-card-top">
+            <div class="skill-icon">JS</div>
+            <span class="skill-level-tag">CLIENT LOGIC & DOM</span>
+          </div>
+          <h3 class="skill-name">JavaScript</h3>
+          <p class="skill-desc">
+            Interactive DOM orchestration, asynchronous APIs, event systems, Canvas 2D, and WebGL binding.
+          </p>
+        </div>
+
+        <!-- MySQL -->
+        <div class="skill-card">
+          <div class="skill-card-top">
+            <div class="skill-icon">DB</div>
+            <span class="skill-level-tag">RELATIONAL DATABASE</span>
+          </div>
+          <h3 class="skill-name">MySQL & SQLite</h3>
+          <p class="skill-desc">
+            Structured relational database schema design, queries, table joins, foreign keys, and transactions.
+          </p>
+        </div>
+
+        <!-- C Language -->
+        <div class="skill-card">
+          <div class="skill-card-top">
+            <div class="skill-icon">C</div>
+            <span class="skill-level-tag">LOW-LEVEL SYSTEMS</span>
+          </div>
+          <h3 class="skill-name">C Language</h3>
+          <p class="skill-desc">
+            Foundational computer science, memory management, pointers, and algorithmic logic.
+          </p>
+        </div>
+
+        <!-- Git & GitHub -->
+        <div class="skill-card">
+          <div class="skill-card-top">
+            <div class="skill-icon">GIT</div>
+            <span class="skill-level-tag">VERSION CONTROL</span>
+          </div>
+          <h3 class="skill-name">Git & GitHub</h3>
+          <p class="skill-desc">
+            Distributed version control, branching, repository management, and collaboration workflows.
+          </p>
+        </div>
+
+
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------------
+         SCENE 04: PROJECT LAB (CINEMATIC SHOWCASE)
+         ---------------------------------------------------------------------- -->
+    <section class="sec" id="work" data-cam="3">
+      <div class="sec-head" data-rv="fade">
+        <span class="sec-num">03</span>
+        <span class="sec-rule"></span>
+        <span class="sec-tag">PROJECT OBSERVATION BAY</span>
+      </div>
+
+      <h2 class="sec-title" data-rv="up">Featured Software Projects</h2>
+      <p class="sec-desc" data-rv="up">
+        Production implementations and technical prototypes built to solve practical challenges. Hover and interact to explore technical architecture.
+      </p>
+
+      <div class="projects-grid">
+        <!-- PROJECT 01: JARVIS AI ASSISTANT -->
+        <article class="project-card" data-rv="up">
+          <div class="project-preview">
+            <div class="project-preview-visual jarvis-art">
+              <!-- Visual Indicator for Gyro Reactor Core -->
+              <svg width="100" height="100" viewBox="0 0 100 100" fill="none" style="opacity: 0.85;">
+                <circle cx="50" cy="50" r="42" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="6 4" />
+                <circle cx="50" cy="50" r="30" stroke="#8b5cf6" stroke-width="1.5" />
+                <circle cx="50" cy="50" r="16" fill="#00f0ff" fill-opacity="0.3" stroke="#00f0ff" stroke-width="2" />
+                <circle cx="50" cy="50" r="6" fill="#ffffff" />
+              </svg>
+            </div>
+          </div>
+          <div class="project-body">
+            <span class="project-num">PROJECT_01 // PYTHON VOICE AI</span>
+            <h3 class="project-title">JARVIS AI Assistant</h3>
+            <p class="project-summary">
+              A Python-based voice assistant designed to understand speech commands and perform tasks such as automated browser actions, web searching, calculations, and application lifecycle controls.
+            </p>
+            <div class="project-tech-tags">
+              <span class="tech-tag">Python</span>
+              <span class="tech-tag">Speech Recognition</span>
+              <span class="tech-tag">Text-to-Speech</span>
+              <span class="tech-tag">Automation</span>
+              <span class="tech-tag">APIs</span>
+            </div>
+            <div class="project-actions">
+              <button class="btn-explore" data-project-open="jarvis">
+                <span>EXPLORE ARCHITECTURE</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+              <a href="https://github.com/RUDRACR72010/Rudracr7pratapshrivastava_demo.git" target="_blank" rel="noopener noreferrer" class="btn-icon-link" title="View Source on GitHub">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- PROJECT 02: SMART ATTENDANCE SYSTEM -->
+        <article class="project-card" data-rv="up">
+          <div class="project-preview">
+            <div class="project-preview-visual attendance-art">
+              <!-- Visual Indicator for Biometric Facial Scanner -->
+              <svg width="100" height="100" viewBox="0 0 100 100" fill="none" style="opacity: 0.85;">
+                <path d="M25 35 V25 H35" stroke="#00f0ff" stroke-width="2" />
+                <path d="M75 35 V25 H65" stroke="#00f0ff" stroke-width="2" />
+                <path d="M25 65 V75 H35" stroke="#00f0ff" stroke-width="2" />
+                <path d="M75 65 V75 H65" stroke="#00f0ff" stroke-width="2" />
+                <ellipse cx="50" cy="50" rx="20" ry="26" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" />
+                <line x1="20" y1="50" x2="80" y2="50" stroke="#00f0ff" stroke-width="1.5" />
+              </svg>
+            </div>
+          </div>
+          <div class="project-body">
+            <span class="project-num">PROJECT_02 // COMPUTER VISION</span>
+            <h3 class="project-title">Smart Attendance System</h3>
+            <p class="project-summary">
+              A web-based attendance system featuring student enrollment, SQLite database records, and face-recognition biometric logging with anti-duplication mechanisms.
+            </p>
+            <div class="project-tech-tags">
+              <span class="tech-tag">Python</span>
+              <span class="tech-tag">Flask</span>
+              <span class="tech-tag">OpenCV</span>
+              <span class="tech-tag">SQLite</span>
+              <span class="tech-tag">Face Recognition</span>
+              <span class="tech-tag">Web UI</span>
+            </div>
+            <div class="project-actions">
+              <button class="btn-explore" data-project-open="attendance">
+                <span>EXPLORE ARCHITECTURE</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+              <a href="https://github.com/RUDRACR72010/Rudracr7pratapshrivastava_demo.git" target="_blank" rel="noopener noreferrer" class="btn-icon-link" title="View Source on GitHub">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- PROJECT 03: KISAN-SETU -->
+        <article class="project-card" data-rv="up">
+          <div class="project-preview">
+            <span class="proto-badge">PROTOTYPE CONCEPT</span>
+            <div class="project-preview-visual kisan-art">
+              <!-- Visual Indicator for Digital Network Hub -->
+              <svg width="100" height="100" viewBox="0 0 100 100" fill="none" style="opacity: 0.85;">
+                <circle cx="50" cy="50" r="12" fill="#10b981" fill-opacity="0.3" stroke="#10b981" stroke-width="2" />
+                <circle cx="24" cy="30" r="6" stroke="#00f0ff" stroke-width="1.5" />
+                <circle cx="76" cy="30" r="6" stroke="#00f0ff" stroke-width="1.5" />
+                <circle cx="50" cy="78" r="6" stroke="#00f0ff" stroke-width="1.5" />
+                <line x1="50" y1="50" x2="24" y2="30" stroke="#00f0ff" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="50" y1="50" x2="76" y2="30" stroke="#00f0ff" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="50" y1="50" x2="50" y2="78" stroke="#00f0ff" stroke-width="1" stroke-dasharray="3 3" />
+              </svg>
+            </div>
+          </div>
+          <div class="project-body">
+            <span class="project-num">PROJECT_03 // WEB PLATFORM CONCEPT</span>
+            <h3 class="project-title">KISAN-SETU</h3>
+            <p class="project-summary">
+              A digital platform concept architected to help farmers access essential agricultural services, meteorological alerts, advisory insights, and emergency assistance through a single interface.
+            </p>
+            <div class="project-tech-tags">
+              <span class="tech-tag">Web Development</span>
+              <span class="tech-tag">Backend APIs</span>
+              <span class="tech-tag">Database</span>
+              <span class="tech-tag">UI/UX Architecture</span>
+              <span class="tech-tag">Conceptual Integrations</span>
+            </div>
+            <div class="project-actions">
+              <button class="btn-explore" data-project-open="kisan">
+                <span>EXPLORE PROTOTYPE</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+              <a href="https://github.com/RUDRACR72010/Rudracr7pratapshrivastava_demo.git" target="_blank" rel="noopener noreferrer" class="btn-icon-link" title="View Source on GitHub">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------------
+         SCENE 05: ABOUT (BUILD. LEARN. IMPROVE.)
+         ---------------------------------------------------------------------- -->
+    <section class="sec" id="about" data-cam="4">
+      <div class="sec-head" data-rv="fade">
+        <span class="sec-num">04</span>
+        <span class="sec-rule"></span>
+        <span class="sec-tag">BACKGROUND & MINDSET</span>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-lead-col">
+          <h2 class="about-editorial-headline" data-rv="up">
+            BUILD.<br />
+            <span>LEARN.</span><br />
+            IMPROVE.
+          </h2>
+        </div>
+
+        <div class="about-copy" data-rv="up">
+          <p>
+            I am a BCA student who enjoys turning concepts and ideas into working software. My journey in technology is driven by a deep fascination with Python development, web ecosystems, automation scripting, AI-assisted applications, and interactive digital experiences.
+          </p>
+          <p>
+            Rather than relying solely on theoretical study, I prioritize learning by building: breaking down problems, architecting working code, testing edge cases, and continuously refining performance and design.
+          </p>
+
+          <div class="about-pillars">
+            <div class="pillar-card">
+              <h4>PROBLEM SOLVING</h4>
+              <p>Analyzing computational requirements and developing clean, scalable logic.</p>
+            </div>
+            <div class="pillar-card">
+              <h4>HANDS-ON BUILDING</h4>
+              <p>Reinforcing knowledge through real software prototypes and working systems.</p>
+            </div>
+            <div class="pillar-card">
+              <h4>SOFTWARE CRAFT</h4>
+              <p>Focusing on readable syntax, modular architectures, and maintainability.</p>
+            </div>
+            <div class="pillar-card">
+              <h4>PERSISTENT GROWTH</h4>
+              <p>Continuously learning modern frameworks, computer vision, and 3D web technologies.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------------
+         SCENE 06: DEVELOPMENT PROCESS PIPELINE
+         ---------------------------------------------------------------------- -->
+    <section class="sec" id="process" data-cam="5">
+      <div class="sec-head" data-rv="fade">
+        <span class="sec-num">05</span>
+        <span class="sec-rule"></span>
+        <span class="sec-tag">EXECUTION PIPELINE</span>
+      </div>
+
+      <h2 class="sec-title" data-rv="up">From Idea to Deployment</h2>
+      <p class="sec-desc" data-rv="up">
+        A structured linear workflow that guides every application from inception to functional execution.
+      </p>
+
+      <div class="pipeline-conveyor" data-rv="up">
+        <!-- Step 1: IDEA -->
+        <div class="pipeline-step">
+          <div class="step-node">01</div>
+          <h3 class="step-name">IDEA</h3>
+          <p class="step-desc">Identifying user needs and formulating technical scope.</p>
+        </div>
+
+        <!-- Step 2: DESIGN -->
+        <div class="pipeline-step">
+          <div class="step-node">02</div>
+          <h3 class="step-name">DESIGN</h3>
+          <p class="step-desc">Architecting data schemas, workflows, and visual structure.</p>
+        </div>
+
+        <!-- Step 3: CODE -->
+        <div class="pipeline-step">
+          <div class="step-node">03</div>
+          <h3 class="step-name">CODE</h3>
+          <p class="step-desc">Writing clean, modular logic in Python, JS, and SQL.</p>
+        </div>
+
+        <!-- Step 4: TEST -->
+        <div class="pipeline-step">
+          <div class="step-node">04</div>
+          <h3 class="step-name">TEST</h3>
+          <p class="step-desc">Debugging runtime anomalies, validating inputs and edge cases.</p>
+        </div>
+
+        <!-- Step 5: IMPROVE -->
+        <div class="pipeline-step">
+          <div class="step-node">05</div>
+          <h3 class="step-name">IMPROVE</h3>
+          <p class="step-desc">Refining performance, responsive layouts, and ergonomics.</p>
+        </div>
+
+        <!-- Step 6: DEPLOY -->
+        <div class="pipeline-step">
+          <div class="step-node">06</div>
+          <h3 class="step-name">DEPLOY</h3>
+          <p class="step-desc">Publishing to production hosting, Vercel, and GitHub repos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------------
+         SCENE 07: CURRENT FOCUS (SYSTEM MONITOR)
+         ---------------------------------------------------------------------- -->
+    <section class="sec" id="focus" data-cam="6">
+      <div class="sec-head" data-rv="fade">
+        <span class="sec-num">06</span>
+        <span class="sec-rule"></span>
+        <span class="sec-tag">TELEMETRY & ACTIVE HORIZONS</span>
+      </div>
+
+      <div class="monitor-board" data-rv="up">
+        <div class="monitor-header">
+          <span>SYSTEM_MONITOR // ACTIVE FOCUS AREAS</span>
+          <span>STATUS: ONLINE</span>
+        </div>
+
+        <div class="monitor-grid">
+          <div class="monitor-card">
+            <div class="monitor-card-label">HORIZON 01</div>
+            <div class="monitor-card-val">Software + AI</div>
+            <div class="monitor-card-sub">Voice processing, automation scripting, and computer vision integration.</div>
+          </div>
+
+          <div class="monitor-card">
+            <div class="monitor-card-label">HORIZON 02</div>
+            <div class="monitor-card-val">Web Applications</div>
+            <div class="monitor-card-sub">Full-stack web engineering, database architecture, and responsive UX design.</div>
+          </div>
+
+          <div class="monitor-card">
+            <div class="monitor-card-label">HORIZON 03</div>
+            <div class="monitor-card-val">Python Projects</div>
+            <div class="monitor-card-sub">Modular Python utilities, system tools, and algorithm implementations.</div>
+          </div>
+
+          <div class="monitor-card">
+            <div class="monitor-card-label">HORIZON 04</div>
+            <div class="monitor-card-val">Interactive 3D Experiences</div>
+            <div class="monitor-card-sub">WebGL, procedural shader math, and real-time interactive graphics.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------------
+         SCENE 08: CONTACT SCENE
+         ---------------------------------------------------------------------- -->
+    <section class="sec" id="contact" data-cam="7">
+      <div class="sec-head" data-rv="fade">
+        <span class="sec-num">07</span>
+        <span class="sec-rule"></span>
+        <span class="sec-tag">INITIATE TRANSMISSION</span>
+      </div>
+
+      <div class="contact-container">
+        <div class="contact-left">
+          <h2 class="contact-hero-text" data-rv="up">
+            LET'S BUILD<br />
+            <span>SOMETHING.</span>
+          </h2>
+          <p class="contact-desc" data-rv="up">
+            Whether you have an interesting project collaboration, an opportunity, or simply want to discuss software engineering, Python, or 3D digital experiences, my inbox is open.
+          </p>
+        </div>
+
+        <div class="contact-links-box" data-rv="up">
+          <!-- Name card -->
+          <div class="contact-link-row">
+            <div class="label-group">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span class="label-name">Rudra Pratap Shrivastava</span>
+            </div>
+            <span class="link-val">Software Developer</span>
+          </div>
+
+          <!-- Email -->
+          <a href="mailto:[PLACEHOLDER_EMAIL]" class="contact-link-row">
+            <div class="label-group">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <span class="label-name">Email Transmission</span>
+            </div>
+            <span class="link-val">[PLACEHOLDER_EMAIL]</span>
+          </a>
+
+          <!-- GitHub -->
+          <a href="https://github.com/RUDRACR72010/Rudracr7pratapshrivastava_demo.git" target="_blank" rel="noopener noreferrer" class="contact-link-row">
+            <div class="label-group">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+              </svg>
+              <span class="label-name">GitHub Repository</span>
+            </div>
+            <span class="link-val">@RUDRACR72010 &rarr;</span>
+          </a>
+
+          <!-- LinkedIn -->
+          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="contact-link-row">
+            <div class="label-group">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+              <span class="label-name">LinkedIn Profile</span>
+            </div>
+            <span class="link-val">Connect &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------------
+         FOOTER
+         ---------------------------------------------------------------------- -->
+    <footer class="foot">
+      <div class="foot-left">
+        <span>&copy; 2026 Rudra Pratap Shrivastava</span>
+        <span>&bull;</span>
+        <span>BCA Software Developer</span>
+      </div>
+      <div class="foot-right">
+        <span>WebGL &bull; Three.js &bull; 60 FPS Engine</span>
+      </div>
+    </footer>
+
+  </div><!-- /.page -->
+
+  <!-- ========================================================================
+       MODAL: PROJECT ARCHITECTURAL DEEP DIVE
+       ======================================================================== -->
+  <div id="project-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div id="modal-category" class="modal-category">CATEGORY</div>
+          <h3 id="modal-title" class="modal-title">Project Title</h3>
+        </div>
+        <button id="modal-close-btn" class="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div id="modal-tags" class="project-tech-tags"></div>
+
+      <div id="modal-project-body" class="modal-body"></div>
+
+      <div class="modal-footer">
+        <a id="modal-github-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">
+          <span>VIEW GITHUB REPOSITORY</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SCRIPTS: THREE.JS RUNTIME & 3D DIGITAL LABORATORY ENGINE
+       ======================================================================== -->
+  <script src="../03-js/three.min.js"></script>
+  <script src="../03-js/engine/math.js"></script>
+  <script src="../03-js/engine/textures.js"></script>
+  <script src="../03-js/shaders/customShaders.js"></script>
+  <script src="../03-js/engine/materials.js"></script>
+  <script src="../03-js/engine/labWorld.js"></script>
+  <script src="../03-js/engine/cameraRig.js"></script>
+  <script src="../03-js/engine/postprocessing.js"></script>
+  <script src="../03-js/engine/audio.js"></script>
+  <script src="../03-js/main.js"></script>
+</body>
+</html>

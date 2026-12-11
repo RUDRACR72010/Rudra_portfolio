@@ -3,30 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rudra Pratap Shrivastava — 3D Futuristic Developer Universe | Rudra.OS</title>
-  <meta name="description" content="Personal futuristic 3D developer universe and digital command center of Rudra Pratap Shrivastava, BCA student and software developer specializing in Python, Computer Vision, Automation, and Web Engineering.">
-  <meta name="keywords" content="Rudra Pratap Shrivastava, Portfolio, 3D Portfolio, Three.js, Python Developer, BCA Student, OpenCV, Smart Attendance System, WebGL, Full-Stack">
+  <title>Rudra Pratap Shrivastava — Developer Portfolio</title>
+  <meta name="description" content="Personal developer portfolio of Rudra Pratap Shrivastava — BCA student and software developer building Python, Computer Vision, Automation, and modern web applications.">
   <meta name="author" content="Rudra Pratap Shrivastava">
-  <meta name="theme-color" content="#050505">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-
-  <!-- Open Graph / Meta -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Rudra Pratap Shrivastava — 3D Developer Universe">
-  <meta property="og:description" content="Step into Rudra's personal developer command center featuring 3D avatar, digital core, interactive terminal, and project architecture lab.">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Orbitron:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/hud.css">
-  <link rel="stylesheet" href="css/terminal.css">
-  <link rel="stylesheet" href="css/aura-ai.css">
+  <!-- Editorial Design System & ThreeUI -->
+  <link rel="stylesheet" href="02-css/editorial.css">
+  <link rel="stylesheet" href="05-components/shaders/threeui.css">
 
-  <!-- Three.js (WebGL 3D Engine) -->
+  <!-- Three.js r128 (Required by ThreeUI WarpFieldBackground) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- Lucide Icons -->
@@ -34,917 +25,638 @@
 </head>
 <body>
 
-  <!-- ==========================================================================
-       CINEMATIC BOOTLOADER SCREEN
-       ========================================================================== -->
-  <div id="boot-screen">
-    <div class="boot-terminal">
-      <div class="boot-header">
-        <div class="boot-dots">
-          <span class="boot-dot active"></span>
-          <span class="boot-dot"></span>
-          <span class="boot-dot"></span>
-        </div>
-        <span>BOOT_SEQUENCE // RUDRA.OS v2.4</span>
+  <!-- Subtle paper dot-grid background -->
+  <div class="paper-grid-bg" aria-hidden="true"></div>
+
+  <!-- Top scroll progress indicator -->
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Full-viewport ThreeUI WarpFieldBackground (Letter Storm) -->
+  <div id="warp-field-bg" class="threeui-background warp-field" aria-hidden="true">
+    <canvas id="warp-field-canvas"></canvas>
+  </div>
+
+  <!-- Minimal circle cursor & smooth ambient glow -->
+  <div id="cursor-glow" class="cursor-glow" aria-hidden="true"></div>
+  <div id="editorial-cursor" class="editorial-cursor" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       INTRO OVERLAY (CODE / BINARY REVEAL)
+       ====================================================================== -->
+  <div id="intro-overlay" role="dialog" aria-label="Portfolio Intro">
+    <div class="intro-floating-bits" aria-hidden="true">
+      <span class="intro-bit" style="top: 14%; left: 10%;">010101</span>
+      <span class="intro-bit" style="top: 24%; right: 14%;">const dev = "Rudra";</span>
+      <span class="intro-bit" style="bottom: 26%; left: 14%;">return 0;</span>
+      <span class="intro-bit" style="bottom: 18%; right: 12%;">OpenCV // Python</span>
+      <span class="intro-bit" style="top: 52%; left: 6%;">&lt;/&gt;</span>
+      <span class="intro-bit" style="top: 48%; right: 8%;">0100011E</span>
+    </div>
+
+    <div class="intro-center">
+      <div class="intro-wordmark">
+        <span>RUDRA</span>
+        <span style="font-weight: 400; color: var(--ink-muted);">&lt;/&gt;</span>
+        <span>CODES</span>
       </div>
-      <div class="boot-body">
-        <div id="boot-lines"></div>
-        <div class="boot-progress-bar">
-          <div id="boot-progress-fill" class="boot-progress-fill"></div>
-        </div>
-        <div class="boot-action-wrapper">
-          <button id="enter-universe-btn" class="btn btn-primary">
-            <span>ENTER DIGITAL WORLD</span>
-            <i data-lucide="arrow-right" class="btn-icon"></i>
-          </button>
-        </div>
+      <div class="intro-sub-tags">
+        <span>PYTHON</span>
+        <span>WEB DEV</span>
+        <span>COMPUTER VISION</span>
       </div>
+      <button id="intro-skip-btn" class="intro-skip-btn" type="button">ENTER PORTFOLIO →</button>
     </div>
   </div>
 
-  <!-- ==========================================================================
-       BACKGROUND 3D CANVAS & ATMOSPHERIC EFFECTS
-       ========================================================================== -->
-  <canvas id="webgl-canvas"></canvas>
-  <div class="scanlines-overlay"></div>
-  <div class="ambient-vignette"></div>
-
-  <!-- ==========================================================================
-       CUSTOM DUAL-STAGE MAGNETIC CURSOR
-       ========================================================================== -->
-  <div id="custom-cursor-dot"></div>
-  <div id="custom-cursor-ring">
-    <span class="cursor-label">VIEW</span>
-  </div>
-
-  <!-- ==========================================================================
-       FLOATING GLASS NAVIGATION BAR
-       ========================================================================== -->
-  <header class="nav-header">
-    <nav class="nav-container">
+  <!-- ======================================================================
+       HEADER / NAVIGATION
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="container nav-bar">
       <a href="#hero" class="nav-brand">
-        <span class="nav-brand-orb"></span>
-        <span>RUDRA.OS</span>
+        <span class="brand-badge">RP</span>
+        <span>Rudra</span>
       </a>
 
       <ul class="nav-links">
-        <li><a href="#hero" class="nav-link active">HOME</a></li>
-        <li><a href="#about" class="nav-link">ABOUT</a></li>
-        <li><a href="#skills" class="nav-link">SKILLS</a></li>
-        <li><a href="#projects" class="nav-link">PROJECTS</a></li>
-        <li><a href="#terminal" class="nav-link">TERMINAL</a></li>
-        <li><a href="#journey" class="nav-link">JOURNEY</a></li>
-        <li><a href="#education" class="nav-link">EDUCATION</a></li>
-        <li><a href="#github" class="nav-link">GITHUB</a></li>
-        <li><a href="#contact" class="nav-link">CONTACT</a></li>
+        <li><a href="#hero" class="nav-link active">Home</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#skills" class="nav-link">Skills</a></li>
+        <li><a href="#services" class="nav-link">Services</a></li>
+        <li><a href="#projects" class="nav-link">Projects</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
       </ul>
 
-      <div class="nav-controls">
-        <a href="https://github.com/RUDRACR72010" target="_blank" rel="noopener noreferrer" class="nav-social-btn" title="GitHub - RUDRACR72010" aria-label="GitHub">
-          <i data-lucide="github"></i>
+      <div class="nav-actions">
+        <a href="#contact" class="btn-pill-dark">
+          <span>Let's talk</span>
+          <i data-lucide="arrow-up-right" style="width: 15px; height: 15px;"></i>
         </a>
-        <a href="https://www.linkedin.com/in/rudra-pratap-bb520a39a?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="nav-social-btn" title="LinkedIn - Rudra Pratap" aria-label="LinkedIn">
-          <i data-lucide="linkedin"></i>
-        </a>
-        <a href="mailto:rudrapratapshrivastava4@gmail.com" class="nav-social-btn" title="Email Rudra" aria-label="Email">
-          <i data-lucide="mail"></i>
-        </a>
-
-        <button id="sound-toggle-btn" class="sound-toggle-btn" title="Toggle Procedural Audio" aria-label="Toggle Audio">
-          <i data-lucide="volume-x"></i>
+        <button id="theme-toggle-btn" class="icon-square-btn" type="button" aria-label="Toggle dark and light theme" title="Switch to Light Mode">
+          <i id="theme-toggle-icon" data-lucide="sun" style="width: 17px; height: 17px;"></i>
         </button>
-
-        <button id="nav-mobile-btn" class="nav-mobile-btn" aria-label="Toggle Mobile Menu">
-          <span></span>
-          <span></span>
-          <span></span>
+        <a href="https://github.com/RUDRACR72010" target="_blank" rel="noopener noreferrer" class="icon-square-btn" aria-label="GitHub" title="GitHub">
+          <i data-lucide="github" style="width: 17px; height: 17px;"></i>
+        </a>
+        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Toggle menu">
+          <i data-lucide="menu" style="width: 18px; height: 18px;"></i>
         </button>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <!-- Mobile Drawer Menu -->
-  <div id="mobile-nav-drawer" class="mobile-nav-drawer">
-    <ul class="mobile-nav-links">
-      <li><a href="#hero">HOME</a></li>
-      <li><a href="#about">ABOUT</a></li>
-      <li><a href="#skills">SKILLS</a></li>
-      <li><a href="#projects">PROJECTS</a></li>
-      <li><a href="#terminal">TERMINAL</a></li>
-      <li><a href="#journey">JOURNEY</a></li>
-      <li><a href="#education">EDUCATION</a></li>
-      <li><a href="#github">GITHUB</a></li>
-      <li><a href="#contact">CONTACT</a></li>
-    </ul>
+  <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation">
+    <a href="#hero">Home</a>
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#services">Services</a>
+    <a href="#projects">Projects</a>
+    <a href="#think">How I Think</a>
+    <a href="#contact">Contact</a>
+  </nav>
 
-    <div class="mobile-nav-socials" style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle);">
-      <a href="https://github.com/RUDRACR72010" target="_blank" rel="noopener noreferrer" class="hero-social-link" title="GitHub">
-        <i data-lucide="github"></i>
-        <span>GitHub</span>
-      </a>
-      <a href="https://www.linkedin.com/in/rudra-pratap-bb520a39a?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="hero-social-link" title="LinkedIn">
-        <i data-lucide="linkedin"></i>
-        <span>LinkedIn</span>
-      </a>
-      <a href="mailto:rudrapratapshrivastava4@gmail.com" class="hero-social-link" title="Email">
-        <i data-lucide="mail"></i>
-        <span>Email</span>
-      </a>
-    </div>
-  </div>
+  <!-- ======================================================================
+       MAIN CONTENT
+       ====================================================================== -->
+  <main>
 
-  <!-- ==========================================================================
-       MAIN CONTENT STACK
-       ========================================================================== -->
-  <main class="content-layer">
-
-    <!-- ======================================================================
-         1. HERO: COMMAND CENTER ("ENTER MY DIGITAL WORLD")
-         ====================================================================== -->
+    <!-- 1. HERO -->
     <section id="hero">
       <div class="container">
         <div class="hero-grid">
-          <div class="hero-content">
-            <div class="hero-badge-group">
-              <span class="telemetry-tag"><i data-lucide="activity" style="width:12px;height:12px;"></i> SYSTEM ONLINE</span>
-              <span class="telemetry-tag"><i data-lucide="terminal" style="width:12px;height:12px;"></i> PYTHON ACTIVE</span>
-              <span class="telemetry-tag"><i data-lucide="code" style="width:12px;height:12px;"></i> WEB DEV CONNECTED</span>
-              <span class="telemetry-tag"><i data-lucide="cpu" style="width:12px;height:12px;"></i> AI MODULE READY</span>
+          <div>
+            <p class="hero-hello">HI, I AM RUDRA</p>
+            <h1 class="hero-name">Rudra</h1>
+            <div class="hero-role-line">
+              <span id="hero-typing-role">Python Developer</span><span class="typing-caret" aria-hidden="true"></span>
             </div>
 
-            <p class="hero-greeting">// HELLO WORLD, I'M</p>
-            <h1 class="hero-title">
-              Rudra Pratap<br>
-              <span class="title-accent">Shrivastava.</span>
-            </h1>
-
-            <p class="hero-subtitle">
-              Developer. Builder. Problem Solver. BCA student crafting interactive digital experiences, intelligent computer vision applications, and backend systems that turn ideas into working reality.
+            <p class="hero-desc">
+              I build clean, interactive and intelligent digital experiences—from Python &amp; OpenCV automation to modern web interfaces with thoughtful design.
             </p>
 
-            <div class="hero-actions">
-              <a href="#about" class="btn btn-primary">
-                <span>EXPLORE MY WORLD</span>
-                <i data-lucide="compass" class="btn-icon"></i>
+            <div class="hero-cta-row">
+              <a href="#projects" class="btn-primary-dark">
+                <span>View Projects</span>
+                <i data-lucide="arrow-up-right" style="width: 16px; height: 16px;"></i>
               </a>
-              <a href="#projects" class="btn btn-secondary">
-                <span>VIEW PROJECTS</span>
-                <i data-lucide="layers" class="btn-icon"></i>
+              <a href="#contact" class="btn-outline-light">
+                <span>Start a Project</span>
               </a>
+              <div class="threeui-background vanta-expedition-frame" role="group" aria-label="Vanta Rift · Expedition Button">
+                <iframe src="/buttons/vanta-rift-expedition-button.html" title="Vanta Rift · Expedition Button" loading="lazy" sandbox="allow-scripts allow-forms"></iframe>
+              </div>
             </div>
 
-            <div class="hero-social-dock">
-              <a href="https://github.com/RUDRACR72010" target="_blank" rel="noopener noreferrer" class="hero-social-link" title="GitHub Profile">
-                <i data-lucide="github"></i>
-                <span>RUDRACR72010</span>
-              </a>
-              <a href="https://www.linkedin.com/in/rudra-pratap-bb520a39a?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="hero-social-link" title="LinkedIn Profile">
-                <i data-lucide="linkedin"></i>
-                <span>LinkedIn</span>
-              </a>
-              <a href="mailto:rudrapratapshrivastava4@gmail.com" class="hero-social-link" title="Direct Email">
-                <i data-lucide="mail"></i>
-                <span>Email</span>
-              </a>
-            </div>
-
-            <div class="hero-scroll-indicator">
-              <div class="scroll-line"></div>
-              <span>SCROLL TO INITIALIZE TELEMETRY</span>
+            <div class="hero-meta-bar">
+              <div>
+                <div class="hero-meta-label">BASED IN</div>
+                <div class="hero-meta-value">
+                  <i data-lucide="map-pin" style="width: 14px; height: 14px;"></i>
+                  <span>India</span>
+                </div>
+              </div>
+              <div>
+                <div class="hero-meta-label">EDUCATION</div>
+                <div class="hero-meta-value">
+                  <i data-lucide="graduation-cap" style="width: 14px; height: 14px;"></i>
+                  <span>BCA Student</span>
+                </div>
+              </div>
+              <div>
+                <div class="hero-meta-label">CONTACT</div>
+                <a href="mailto:rudrapratapshrivastava4@gmail.com" class="hero-meta-value">
+                  <i data-lucide="mail" style="width: 14px; height: 14px;"></i>
+                  <span>Let's talk</span>
+                </a>
+              </div>
             </div>
           </div>
 
-          <!-- Hero Avatar HUD Viewport (3D Avatar rendered in background aligns here) -->
-          <div class="hero-avatar-wrapper">
-            <div class="avatar-hud-frame">
-              <div class="avatar-corner corner-tl"></div>
-              <div class="avatar-corner corner-tr"></div>
-              <div class="avatar-corner corner-bl"></div>
-              <div class="avatar-corner corner-br"></div>
-
-              <div class="avatar-telemetry-badge badge-top-right">
-                <div>AVATAR_LINK // 60 FPS</div>
-                <div style="color: var(--text-muted); font-size: 0.65rem;">GAZE_TRACKING: ACTIVE</div>
+          <div class="portrait-stage">
+            <div class="portrait-card">
+              <div class="portrait-reveal-wrapper">
+                <img class="portrait-base" src="01-assets/rudra-portrait.jpg" alt="Rudra Pratap Shrivastava portrait">
+                <img class="portrait-reveal" src="01-assets/rudra-portrait.jpg" alt="" aria-hidden="true">
+                <span class="portrait-hint">Move cursor to reveal</span>
               </div>
+            </div>
 
-              <div class="avatar-telemetry-badge badge-bottom-left">
-                <div>DIGITAL CORE // SYNCED</div>
-                <div style="color: var(--text-muted); font-size: 0.65rem;">ORBITAL ROTATION: 0.25 rad/s</div>
-              </div>
+            <div class="floating-badge top-right">
+              <div class="badge-label">CURRENT ROLE</div>
+              <div class="badge-value">Python &amp; Web Developer</div>
+            </div>
+
+            <div class="floating-badge bottom-left">
+              <div class="badge-label">BUILDING</div>
+              <div class="badge-value">Digital experiences.</div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         2. ABOUT: IDENTITY CHAMBER ("WHO IS RUDRA?")
-         ====================================================================== -->
+    <!-- 2. ABOUT -->
     <section id="about">
       <div class="container">
-        <div class="text-center">
-          <span class="section-badge">IDENTITY CHAMBER</span>
-          <h2 class="section-title">Who is <span class="text-gradient">Rudra?</span></h2>
-          <p class="section-subtitle">
-            An aspiring developer with a drive for turning concepts into working software, exploring full-stack engineering, automation, and applied machine vision.
+        <div class="about-header reveal">
+          <div class="section-kicker">01 // ABOUT ME</div>
+          <h2 class="section-display">I'm <span class="muted">Rudra.</span></h2>
+          <p class="about-lead">
+            A BCA student and software developer exploring the world of <strong>web development, computer vision, and artificial intelligence</strong>.
           </p>
         </div>
 
-        <div class="identity-grid">
-          <!-- 3D Holographic Dossier Card -->
-          <div class="holo-card-container">
-            <div class="holo-card">
-              <div class="holo-card-header">
-                <div class="holo-avatar-thumb">R</div>
-                <div>
-                  <h3 style="font-family: var(--font-heading); font-size: 1.15rem; color: #fff;">RUDRA PRATAP</h3>
-                  <div class="holo-status">● BIOMETRIC ID: 894-BCA</div>
-                </div>
-              </div>
-
-              <div class="holo-profile-item">
-                <span class="holo-profile-label">DESIGNATION</span>
-                <span class="holo-profile-value">BCA Student &amp; Software Dev</span>
-              </div>
-              <div class="holo-profile-item">
-                <span class="holo-profile-label">CORE FOCUS</span>
-                <span class="holo-profile-value">Python, Web Dev &amp; OpenCV</span>
-              </div>
-              <div class="holo-profile-item">
-                <span class="holo-profile-label">CURRENT STUDY</span>
-                <span class="holo-profile-value">Computer Applications (BCA)</span>
-              </div>
-              <div class="holo-profile-item">
-                <span class="holo-profile-label">LOCATION</span>
-                <span class="holo-profile-value">India</span>
-              </div>
-              <div class="holo-profile-item">
-                <span class="holo-profile-label">SYSTEM AVAILABILITY</span>
-                <span class="holo-profile-value" style="color: var(--emerald-core);">OPEN FOR COLLABORATION</span>
-              </div>
+        <div class="about-grid">
+          <div class="about-portrait-box reveal">
+            <div class="portrait-reveal-wrapper about-reveal-frame">
+              <img class="portrait-base" src="01-assets/rudra-portrait.jpg" alt="Rudra Pratap Shrivastava">
+              <img class="portrait-reveal" src="01-assets/rudra-portrait.jpg" alt="" aria-hidden="true">
+              <span class="portrait-hint">Move cursor to reveal</span>
+            </div>
+            <div class="status-pill">
+              <span class="status-dot"></span>
+              <span>Always learning</span>
             </div>
           </div>
 
-          <!-- Narrative Blocks & Philosophy -->
-          <div class="identity-content">
-            <div class="identity-card-block">
-              <h3 class="identity-card-title">
-                <i data-lucide="cpu"></i>
-                The Builder Mindset
-              </h3>
-              <p class="identity-card-text">
-                I’m a BCA student who loves building software that solves real problems. Rather than merely consuming theory, I actively build projects—from automated computer vision systems like the Smart Attendance System to interactive 3D spatial web architectures. I thrive at the intersection of clean logic and visual elegance.
-              </p>
+          <div class="reveal">
+            <h3 class="about-subheading">
+              Curious mind.
+              <span>Creative developer.</span>
+            </h3>
+            <p class="about-copy">
+              I enjoy learning how technology works under the hood and turning ideas into real, working software. My interests move from modern web development to Python automation, OpenCV vision pipelines, and applied AI.
+            </p>
+
+            <div class="pillar-list">
+              <div class="pillar-row">
+                <div class="pillar-left">
+                  <div class="pillar-icon"><i data-lucide="code-2" style="width: 18px; height: 18px;"></i></div>
+                  <div>
+                    <div class="pillar-title">Web Development</div>
+                    <div class="pillar-sub">JavaScript · React · Three.js · HTML5 &amp; CSS3</div>
+                  </div>
+                </div>
+                <span class="pillar-num">01</span>
+              </div>
+
+              <div class="pillar-row">
+                <div class="pillar-left">
+                  <div class="pillar-icon"><i data-lucide="terminal" style="width: 18px; height: 18px;"></i></div>
+                  <div>
+                    <div class="pillar-title">Python &amp; Data</div>
+                    <div class="pillar-sub">Flask · SQLite · Automation · Socket APIs</div>
+                  </div>
+                </div>
+                <span class="pillar-num">02</span>
+              </div>
+
+              <div class="pillar-row">
+                <div class="pillar-left">
+                  <div class="pillar-icon"><i data-lucide="cpu" style="width: 18px; height: 18px;"></i></div>
+                  <div>
+                    <div class="pillar-title">Artificial Intelligence</div>
+                    <div class="pillar-sub">OpenCV · Facial Recognition · Speech &amp; NLP</div>
+                  </div>
+                </div>
+                <span class="pillar-num">03</span>
+              </div>
             </div>
 
-            <div class="identity-card-block">
-              <h3 class="identity-card-title">
-                <i data-lucide="sparkles"></i>
-                Exploration &amp; Evolution
-              </h3>
-              <p class="identity-card-text">
-                Every project I build is a testing ground for mastering new technologies: diving deep into Python pipelines, mastering asynchronous JavaScript and modern frontend frameworks, understanding relational data modeling with SQL, and integrating creative WebGL graphics.
-              </p>
-            </div>
-
-            <!-- Quick Telemetry Stats -->
-            <div class="identity-stats-row">
-              <div class="stat-box">
-                <div class="stat-num">BCA</div>
-                <div class="stat-label">Degree Focus</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-num">4+</div>
-                <div class="stat-label">Core Projects</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-num">100%</div>
-                <div class="stat-label">Dedication</div>
-              </div>
+            <div style="margin-top: 1.75rem;">
+              <a href="#skills" class="btn-outline-light">
+                <span>Explore my skills</span>
+                <i data-lucide="arrow-up-right" style="width: 16px; height: 16px;"></i>
+              </a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         3. SKILLS: TECHNOLOGY CONSTELLATION ("MY TECH STACK")
-         ====================================================================== -->
+    <!-- 3. SKILLS -->
     <section id="skills">
       <div class="container">
-        <div class="text-center">
-          <span class="section-badge">TECHNOLOGY MATRIX</span>
-          <h2 class="section-title">The <span class="text-gradient">Tech Constellation</span></h2>
-          <p class="section-subtitle">
-            An interactive node network of languages, frameworks, libraries, and tools. Hover over any node to highlight data connections and inspect technical specifications.
+        <div class="skills-top reveal">
+          <div>
+            <div class="section-kicker">02 // SKILLS</div>
+            <h2 class="section-display">Languages<br><span class="muted">&amp; tools.</span></h2>
+          </div>
+          <p class="skills-note">
+            The technologies I use, learn, and explore while building practical software and sharpening my engineering craft.
           </p>
         </div>
 
-        <div class="constellation-wrapper">
-          <div class="constellation-hud-bar">
-            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--cyan-core);">
-              <i data-lucide="network" style="width: 14px; height: 14px;"></i>
-              <span>GRAPH_TOPOLOGY // 12 ACTIVE NODES</span>
-            </div>
-            <div class="view-toggle-btns">
-              <button id="view-constellation-btn" class="toggle-pill active">3D CONSTELLATION</button>
-              <button id="view-matrix-btn" class="toggle-pill">ACCESSIBLE GRID</button>
-            </div>
+        <div class="marquee-group reveal">
+          <div class="marquee-label">
+            <span>01 // LANGUAGES</span>
+            <span>CORE STACK</span>
           </div>
-
-          <!-- Interactive Node Canvas -->
-          <canvas id="constellation-canvas"></canvas>
-
-          <!-- Accessible Fallback Grid -->
-          <div id="skills-grid-fallback" class="skills-grid-fallback">
-            <div class="skill-matrix-card">
-              <div class="skill-name">Python</div>
-              <div class="skill-category">Core Language // Automation &amp; Vision</div>
-            </div>
-            <div class="skill-matrix-card">
-              <div class="skill-name">Flask</div>
-              <div class="skill-category">Backend // Microservices &amp; APIs</div>
-            </div>
-            <div class="skill-matrix-card">
-              <div class="skill-name">OpenCV</div>
-              <div class="skill-category">AI &amp; Vision // Biometric Pipelines</div>
-            </div>
-            <div class="skill-matrix-card">
-              <div class="skill-name">JavaScript (ES6+)</div>
-              <div class="skill-category">Frontend &amp; Logic // Async Web APIs</div>
-            </div>
-            <div class="skill-matrix-card">
-              <div class="skill-name">React.js</div>
-              <div class="skill-category">Frontend // Component Architecture</div>
-            </div>
-            <div class="skill-matrix-card">
-              <div class="skill-name">HTML5 &amp; CSS3</div>
-              <div class="skill-category">UI/UX // Glassmorphism &amp; Layouts</div>
-            </div>
-            <div class="skill-matrix-card">
-              <div class="skill-name">SQL &amp; SQLite</div>
-              <div class="skill-category">Database // Persistence &amp; Queries</div>
-            </div>
-            <div class="skill-matrix-card">
-              <div class="skill-name">Java</div>
-              <div class="skill-category">Languages // OOP &amp; Data Structures</div>
-            </div>
-            <div class="skill-matrix-card">
-              <div class="skill-name">C Programming</div>
-              <div class="skill-category">Systems // Memory &amp; Fundamentals</div>
-            </div>
-            <div class="skill-matrix-card">
-              <div class="skill-name">Git &amp; GitHub</div>
-              <div class="skill-category">DevOps // Version Control</div>
-            </div>
-          </div>
-
-          <!-- Dynamic Telemetry Panel -->
-          <div class="constellation-telemetry-panel">
-            <div>
-              <h3 id="node-info-title" class="node-info-title">Python // Core Language</h3>
-              <p id="node-info-desc" class="node-info-desc">
-                Primary language for automation, computer vision pipelines with OpenCV, backend API services with Flask, and data manipulation.
-              </p>
-            </div>
-            <div>
-              <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">
-                APPLICATION DOMAINS:
-              </div>
-              <div id="node-tags" class="node-tags">
-                <span class="telemetry-tag">Automation</span>
-                <span class="telemetry-tag">Computer Vision</span>
-                <span class="telemetry-tag">Backend</span>
-                <span class="telemetry-tag">Scripting</span>
-              </div>
+          <div class="marquee-viewport">
+            <div class="marquee-track">
+              <div class="skill-chip-card"><div class="skill-chip-icon">PY</div><div><div class="skill-chip-name">Python</div><div class="skill-chip-meta">Automation &amp; AI</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">JS</div><div><div class="skill-chip-name">JavaScript</div><div class="skill-chip-meta">ES6+ &amp; DOM</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">TS</div><div><div class="skill-chip-name">TypeScript</div><div class="skill-chip-meta">Typed Apps</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">H5</div><div><div class="skill-chip-name">HTML5</div><div class="skill-chip-meta">Semantic Web</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">C3</div><div><div class="skill-chip-name">CSS3</div><div class="skill-chip-meta">Modern Layouts</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">JV</div><div><div class="skill-chip-name">Java</div><div class="skill-chip-meta">OOP &amp; DSA</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">C</div><div><div class="skill-chip-name">C Language</div><div class="skill-chip-meta">Systems</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">SQ</div><div><div class="skill-chip-name">SQL</div><div class="skill-chip-meta">Relational Data</div></div></div>
+              <!-- Duplicate for seamless loop -->
+              <div class="skill-chip-card"><div class="skill-chip-icon">PY</div><div><div class="skill-chip-name">Python</div><div class="skill-chip-meta">Automation &amp; AI</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">JS</div><div><div class="skill-chip-name">JavaScript</div><div class="skill-chip-meta">ES6+ &amp; DOM</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">TS</div><div><div class="skill-chip-name">TypeScript</div><div class="skill-chip-meta">Typed Apps</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">H5</div><div><div class="skill-chip-name">HTML5</div><div class="skill-chip-meta">Semantic Web</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">C3</div><div><div class="skill-chip-name">CSS3</div><div class="skill-chip-meta">Modern Layouts</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">JV</div><div><div class="skill-chip-name">Java</div><div class="skill-chip-meta">OOP &amp; DSA</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">C</div><div><div class="skill-chip-name">C Language</div><div class="skill-chip-meta">Systems</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">SQ</div><div><div class="skill-chip-name">SQL</div><div class="skill-chip-meta">Relational Data</div></div></div>
             </div>
           </div>
         </div>
 
-        <!-- Currently Learning Radar -->
-        <div class="learning-horizon">
-          <div>
-            <div class="horizon-title">// CURRENTLY LEARNING &amp; EXPLORING:</div>
-            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.25rem;">
-              Actively expanding horizons into system engineering and scalable application architecture.
-            </p>
+        <div class="marquee-group reveal">
+          <div class="marquee-label">
+            <span>02 // TOOLS &amp; FRAMEWORKS</span>
+            <span>WORKFLOW</span>
           </div>
-          <div class="horizon-tags">
-            <span class="horizon-tag">System Design Fundamentals</span>
-            <span class="horizon-tag">Cloud Infrastructure</span>
-            <span class="horizon-tag">Containerization (Docker)</span>
-            <span class="horizon-tag">Advanced Computer Vision Models</span>
+          <div class="marquee-viewport">
+            <div class="marquee-track reverse">
+              <div class="skill-chip-card"><div class="skill-chip-icon">CV</div><div><div class="skill-chip-name">OpenCV</div><div class="skill-chip-meta">Computer Vision</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">FL</div><div><div class="skill-chip-name">Flask</div><div class="skill-chip-meta">Python APIs</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">3D</div><div><div class="skill-chip-name">Three.js</div><div class="skill-chip-meta">WebGL</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">RC</div><div><div class="skill-chip-name">React.js</div><div class="skill-chip-meta">UI Components</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">DB</div><div><div class="skill-chip-name">SQLite</div><div class="skill-chip-meta">Embedded DB</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">GH</div><div><div class="skill-chip-name">Git &amp; GitHub</div><div class="skill-chip-meta">Version Control</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">DK</div><div><div class="skill-chip-name">Docker</div><div class="skill-chip-meta">Containers</div></div></div>
+              <!-- Duplicate for seamless loop -->
+              <div class="skill-chip-card"><div class="skill-chip-icon">CV</div><div><div class="skill-chip-name">OpenCV</div><div class="skill-chip-meta">Computer Vision</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">FL</div><div><div class="skill-chip-name">Flask</div><div class="skill-chip-meta">Python APIs</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">3D</div><div><div class="skill-chip-name">Three.js</div><div class="skill-chip-meta">WebGL</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">RC</div><div><div class="skill-chip-name">React.js</div><div class="skill-chip-meta">UI Components</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">DB</div><div><div class="skill-chip-name">SQLite</div><div class="skill-chip-meta">Embedded DB</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">GH</div><div><div class="skill-chip-name">Git &amp; GitHub</div><div class="skill-chip-meta">Version Control</div></div></div>
+              <div class="skill-chip-card"><div class="skill-chip-icon">DK</div><div><div class="skill-chip-name">Docker</div><div class="skill-chip-meta">Containers</div></div></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         4. PROJECTS: PROJECT LAB ("THINGS I'VE BUILT")
-         ====================================================================== -->
+    <!-- 4. SERVICES -->
+    <section id="services">
+      <div class="container">
+        <div class="reveal">
+          <div class="section-kicker">03 // SERVICES</div>
+          <h2 class="section-display">What I <span class="muted">build.</span></h2>
+        </div>
+
+        <div class="services-grid">
+          <article class="service-card reveal">
+            <div>
+              <div class="service-top">
+                <span class="service-num">01</span>
+                <span class="service-tag">WEB</span>
+              </div>
+              <div class="service-icon-box"><i data-lucide="globe" style="width: 20px; height: 20px;"></i></div>
+              <h3 class="service-title">Web Development</h3>
+              <p class="service-desc">Responsive and modern web experiences built with clean architecture, smooth interactions, and polished visual design.</p>
+              <ul class="service-bullets">
+                <li>Interactive UI</li>
+                <li>Modern JavaScript</li>
+                <li>Responsive Layouts</li>
+                <li>Three.js &amp; WebGL</li>
+              </ul>
+            </div>
+            <a href="#projects" class="service-footer">
+              <span>Explore work</span>
+              <span class="arrow-circle"><i data-lucide="arrow-up-right" style="width: 16px; height: 16px;"></i></span>
+            </a>
+          </article>
+
+          <article class="service-card reveal">
+            <div>
+              <div class="service-top">
+                <span class="service-num">02</span>
+                <span class="service-tag">AI &amp; VISION</span>
+              </div>
+              <div class="service-icon-box"><i data-lucide="scan-face" style="width: 20px; height: 20px;"></i></div>
+              <h3 class="service-title">AI &amp; Computer Vision</h3>
+              <p class="service-desc">Practical computer vision and voice automation solutions using Python, OpenCV, speech recognition, and intelligent workflows.</p>
+              <ul class="service-bullets">
+                <li>Face Recognition</li>
+                <li>Python Automation</li>
+                <li>Voice Assistants</li>
+                <li>Data Pipelines</li>
+              </ul>
+            </div>
+            <a href="#projects" class="service-footer">
+              <span>Explore work</span>
+              <span class="arrow-circle"><i data-lucide="arrow-up-right" style="width: 16px; height: 16px;"></i></span>
+            </a>
+          </article>
+
+          <article class="service-card reveal">
+            <div>
+              <div class="service-top">
+                <span class="service-num">03</span>
+                <span class="service-tag">INTERFACES</span>
+              </div>
+              <div class="service-icon-box"><i data-lucide="layout" style="width: 20px; height: 20px;"></i></div>
+              <h3 class="service-title">UI / UX Design</h3>
+              <p class="service-desc">Clean and thoughtful interfaces where visual hierarchy, typography, spacing, and usability work together seamlessly.</p>
+              <ul class="service-bullets">
+                <li>Interface Design</li>
+                <li>Design Systems</li>
+                <li>Visual Hierarchy</li>
+                <li>Micro-interactions</li>
+              </ul>
+            </div>
+            <a href="#projects" class="service-footer">
+              <span>Explore work</span>
+              <span class="arrow-circle"><i data-lucide="arrow-up-right" style="width: 16px; height: 16px;"></i></span>
+            </a>
+          </article>
+
+          <article class="service-card reveal">
+            <div>
+              <div class="service-top">
+                <span class="service-num">04</span>
+                <span class="service-tag">BACKEND</span>
+              </div>
+              <div class="service-icon-box"><i data-lucide="server" style="width: 20px; height: 20px;"></i></div>
+              <h3 class="service-title">Backend &amp; APIs</h3>
+              <p class="service-desc">Reliable backend foundations for connecting applications, handling SQLite/SQL data, and building fast Flask services.</p>
+              <ul class="service-bullets">
+                <li>Flask REST APIs</li>
+                <li>Database Design</li>
+                <li>Socket Networking</li>
+                <li>Structured Telemetry</li>
+              </ul>
+            </div>
+            <a href="#projects" class="service-footer">
+              <span>Explore work</span>
+              <span class="arrow-circle"><i data-lucide="arrow-up-right" style="width: 16px; height: 16px;"></i></span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PROJECTS -->
     <section id="projects">
       <div class="container">
-        <div class="text-center">
-          <span class="section-badge">PROJECT LAB</span>
-          <h2 class="section-title">Things I've <span class="text-gradient">Built.</span></h2>
-          <p class="section-subtitle">
-            Engineered systems and interactive applications. Click "EXPLORE PROJECT" on any module to open full architectural schematics and data-flow diagrams.
+        <div class="projects-head reveal">
+          <div>
+            <div class="section-kicker">04 // PROJECTS</div>
+            <h2 class="section-display">projects<span class="muted">.</span></h2>
+          </div>
+          <p class="skills-note">
+            Selected systems and interactive builds—switch between projects below or open the full architecture breakdown.
           </p>
         </div>
 
-        <div class="projects-grid">
-          <!-- Featured Project 01: Rudra Jarvis AI -->
-          <div class="project-card featured">
-            <div>
-              <div class="project-card-header">
-                <span class="project-number">MODULE // 01</span>
-                <span class="project-badge" style="background: rgba(0, 240, 255, 0.12); color: var(--cyan-core); border: 1px solid var(--border-cyan);">AUTONOMOUS AI ASSISTANT</span>
-              </div>
-              <h3 class="project-title">Rudra Jarvis AI</h3>
-              <p class="project-desc">
-                An intelligent voice and desktop AI assistant engineered with Python. Integrates real-time speech recognition, natural language processing, desktop automation, web intelligence, and dynamic voice synthesis.
-              </p>
-              <div class="project-tech-stack">
-                <span class="tech-chip">Python</span>
-                <span class="tech-chip">Speech Recognition</span>
-                <span class="tech-chip">NLP &amp; AI</span>
-                <span class="tech-chip">Text-to-Speech</span>
-                <span class="tech-chip">System Automation</span>
-              </div>
-            </div>
-            <div class="project-footer">
-              <button class="explore-lab-btn" data-project="jarvis">
-                <span>EXPLORE ARCHITECTURE</span>
-                <i data-lucide="arrow-up-right" style="width:16px;height:16px;"></i>
+        <div class="project-showcase reveal">
+          <div>
+            <div id="proj-num" class="proj-index">01 // AUTONOMOUS AI ASSISTANT</div>
+            <h3 id="proj-title" class="proj-title">Rudra Jarvis AI</h3>
+            <p id="proj-summary" class="proj-summary">
+              An intelligent voice and desktop AI assistant engineered with Python for hands-free workflow automation.
+            </p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <button id="proj-explore-btn" class="btn-primary-dark explore-lab-btn" data-project="jarvis" type="button">
+                <span>Explore Architecture</span>
+                <i data-lucide="arrow-up-right" style="width: 16px; height: 16px;"></i>
               </button>
-              <div class="project-links">
-                <a href="https://github.com/RUDRACR72010/Rudra_jarvis" target="_blank" rel="noopener noreferrer" class="proj-icon-link" title="Source Code: Rudra Jarvis AI"><i data-lucide="github" style="width:18px;height:18px;"></i></a>
-              </div>
+              <a id="proj-github" href="https://github.com/RUDRACR72010/Rudra_jarvis" target="_blank" rel="noopener noreferrer" class="btn-outline-light">
+                <i data-lucide="github" style="width: 16px; height: 16px;"></i>
+                <span>Code</span>
+              </a>
             </div>
           </div>
 
-          <!-- Featured Project 02: Smart Attendance System -->
-          <div class="project-card">
-            <div>
-              <div class="project-card-header">
-                <span class="project-number">MODULE // 02</span>
-                <span class="project-badge">BIOMETRIC VISION</span>
-              </div>
-              <h3 class="project-title">Smart Attendance System</h3>
-              <p class="project-desc">
-                An automated biometric facial recognition system engineered with Python, OpenCV, Flask, and SQLite. Detects student faces in real-time camera streams, verifies identities, and logs timestamps to eliminate manual roll calls.
-              </p>
-              <div class="project-tech-stack">
-                <span class="tech-chip">Python</span>
-                <span class="tech-chip">Flask</span>
-                <span class="tech-chip">OpenCV</span>
-                <span class="tech-chip">SQLite</span>
-                <span class="tech-chip">Face Recognition</span>
-              </div>
-            </div>
-            <div class="project-footer">
-              <button class="explore-lab-btn" data-project="attendance">
-                <span>EXPLORE ARCHITECTURE</span>
-                <i data-lucide="arrow-up-right" style="width:16px;height:16px;"></i>
-              </button>
-              <div class="project-links">
-                <a href="https://github.com/RUDRACR72010" target="_blank" rel="noopener noreferrer" class="proj-icon-link" title="Source Code"><i data-lucide="github" style="width:18px;height:18px;"></i></a>
-              </div>
-            </div>
+          <div class="proj-preview-frame">
+            <img id="proj-image" src="01-assets/jarvis.jpg" alt="Rudra Jarvis AI">
           </div>
 
-          <!-- Project 03: Rudra.OS 3D Command Center -->
-          <div class="project-card">
-            <div>
-              <div class="project-card-header">
-                <span class="project-number">MODULE // 03</span>
-                <span class="project-badge">3D WEBGL</span>
-              </div>
-              <h3 class="project-title">Rudra.OS Developer Universe</h3>
-              <p class="project-desc">
-                An interactive 3D developer operating system and command center built with Three.js, Web Audio API, and custom shader styling, featuring procedural cybernetic avatars, interactive CLI, and spatial audio.
-              </p>
-              <div class="project-tech-stack">
-                <span class="tech-chip">Three.js</span>
-                <span class="tech-chip">WebGL</span>
-                <span class="tech-chip">JavaScript ES6+</span>
-                <span class="tech-chip">Web Audio API</span>
-              </div>
-            </div>
-            <div class="project-footer">
-              <button class="explore-lab-btn" data-project="rudra-os">
-                <span>EXPLORE ARCHITECTURE</span>
-                <i data-lucide="arrow-up-right" style="width:16px;height:16px;"></i>
-              </button>
-              <div class="project-links">
-                <a href="https://github.com/RUDRACR72010" target="_blank" rel="noopener noreferrer" class="proj-icon-link" title="Source Code"><i data-lucide="github" style="width:18px;height:18px;"></i></a>
-              </div>
-            </div>
-          </div>
+          <div class="case-study-box">
+            <div class="case-label">ROLE</div>
+            <p id="proj-role" class="case-text">Python &amp; AI Systems Developer</p>
 
-          <!-- Project 04: AlgoPulse Visualizer -->
-          <div class="project-card">
-            <div>
-              <div class="project-card-header">
-                <span class="project-number">MODULE // 04</span>
-                <span class="project-badge">ALGORITHMS</span>
-              </div>
-              <h3 class="project-title">AlgoPulse Visualizer</h3>
-              <p class="project-desc">
-                Interactive algorithmic canvas designed to demonstrate pathfinding algorithms (A*, Dijkstra) and sorting routines (QuickSort, MergeSort) through real-time step interpolation and frame inspection.
-              </p>
-              <div class="project-tech-stack">
-                <span class="tech-chip">JavaScript</span>
-                <span class="tech-chip">HTML5 Canvas</span>
-                <span class="tech-chip">Algorithms</span>
-                <span class="tech-chip">CSS Grid</span>
-              </div>
-            </div>
-            <div class="project-footer">
-              <button class="explore-lab-btn" data-project="algopulse">
-                <span>EXPLORE ARCHITECTURE</span>
-                <i data-lucide="arrow-up-right" style="width:16px;height:16px;"></i>
-              </button>
-              <div class="project-links">
-                <a href="https://github.com/RUDRACR72010" target="_blank" rel="noopener noreferrer" class="proj-icon-link" title="Source Code"><i data-lucide="github" style="width:18px;height:18px;"></i></a>
-              </div>
-            </div>
-          </div>
+            <div class="case-label">WHAT I WORKED ON</div>
+            <p id="proj-worked" class="case-text">Speech-to-text pipeline, intent routing, OS automation, and TTS response loops.</p>
 
-          <!-- Project 05: CyberScan Inspector -->
-          <div class="project-card">
-            <div>
-              <div class="project-card-header">
-                <span class="project-number">MODULE // 05</span>
-                <span class="project-badge">NETWORKING</span>
-              </div>
-              <h3 class="project-title">CyberScan Network Inspector</h3>
-              <p class="project-desc">
-                Multithreaded socket utility developed in Python to probe active network ports, banner protocols, and generate formatted JSON security telemetry reports.
-              </p>
-              <div class="project-tech-stack">
-                <span class="tech-chip">Python</span>
-                <span class="tech-chip">Socket API</span>
-                <span class="tech-chip">Threading</span>
-                <span class="tech-chip">Network Protocols</span>
-              </div>
-            </div>
-            <div class="project-footer">
-              <button class="explore-lab-btn" data-project="cyberscan">
-                <span>EXPLORE ARCHITECTURE</span>
-                <i data-lucide="arrow-up-right" style="width:16px;height:16px;"></i>
-              </button>
-              <div class="project-links">
-                <a href="https://github.com/RUDRACR72010" target="_blank" class="proj-icon-link" title="Source Code"><i data-lucide="github" style="width:18px;height:18px;"></i></a>
-              </div>
+            <div class="case-label">TECHNOLOGIES</div>
+            <div id="proj-tech" class="case-chips">
+              <span class="case-chip">Python</span>
+              <span class="case-chip">SpeechRecognition</span>
+              <span class="case-chip">NLP</span>
             </div>
           </div>
+        </div>
+
+        <div class="project-switcher" role="tablist" aria-label="Select project">
+          <button class="proj-tab-btn active" type="button">01 Jarvis AI</button>
+          <button class="proj-tab-btn" type="button">02 Attendance</button>
+          <button class="proj-tab-btn" type="button">03 Rudra.OS</button>
+          <button class="proj-tab-btn" type="button">04 AlgoPulse</button>
+          <button class="proj-tab-btn" type="button">05 CyberScan</button>
         </div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         5. TERMINAL: RUDRA.OS // CLI
-         ====================================================================== -->
-    <section id="terminal">
+    <!-- 6. HOW I THINK -->
+    <section id="think">
       <div class="container">
-        <div class="text-center">
-          <span class="section-badge">TERMINAL INTERFACE</span>
-          <h2 class="section-title">RUDRA.OS // <span class="text-gradient">Developer CLI</span></h2>
-          <p class="section-subtitle">
-            A functional interactive terminal shell. Type commands to query system status, bio, tech specs, or run secret developer overrides.
+        <div class="skills-top reveal">
+          <div>
+            <div class="section-kicker">05 // ABOUT MY WORK</div>
+            <h2 class="section-display">How I<br><span class="muted">think.</span></h2>
+          </div>
+          <p class="skills-note">
+            A visual map of the disciplines I connect when building, exploring, and shipping software.
           </p>
         </div>
 
-        <div class="terminal-section-wrap">
-          <div class="terminal-hud-box">
-            <div class="terminal-hud-header">
-              <div class="terminal-hud-dots">
-                <span class="term-dot term-dot-red"></span>
-                <span class="term-dot term-dot-yellow"></span>
-                <span class="term-dot term-dot-green"></span>
-              </div>
-              <div class="terminal-hud-title">
-                <i data-lucide="terminal" style="width:14px;height:14px;"></i>
-                <span>BASH // KERNEL 5.15-RUDRA-OS</span>
-              </div>
-              <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--emerald-core);">
-                ONLINE [ENCRYPTED]
-              </div>
-            </div>
+        <div class="mindmap-card reveal">
+          <div class="mindmap-node">
+            <h4>Frontend</h4>
+            <p>Building responsive interfaces with clean structure, expressiveness, and smooth interactions.</p>
+          </div>
 
-            <div id="terminal-body" class="terminal-body">
-              <div id="terminal-output-stream" class="terminal-output-stream">
-                <div class="terminal-msg-line term-text-cyan">RUDRA.OS // VIRTUAL DEVELOPER ENVIRONMENT LOADED.</div>
-                <div class="terminal-msg-line">Type <span class="term-text-yellow">'help'</span> to see all supported shell commands.</div>
-                <div class="terminal-msg-line term-text-muted">Hint: Try typing 'skills', 'projects', 'about', or 'sudo rudra'.</div>
-              </div>
+          <div class="mindmap-hub">
+            <strong>Rudra</strong>
+            <span>Think · Build · Create</span>
+          </div>
 
-              <div class="terminal-input-row">
-                <span class="terminal-prompt-sym">rudra@os:~$</span>
-                <input type="text" id="terminal-real-input" class="terminal-real-input" placeholder="Type a command (e.g. help)..." autocomplete="off" spellcheck="false">
-              </div>
-            </div>
+          <div class="mindmap-node">
+            <h4>UI / UX</h4>
+            <p>Designing interfaces around clarity, hierarchy, typography, and intuitive user journeys.</p>
+          </div>
 
-            <!-- Quick Command Chips for Mobile & Rapid Clicking -->
-            <div class="terminal-quick-chips">
-              <span class="chip-label">QUICK CMDS:</span>
-              <button class="term-cmd-chip" data-cmd="help">help</button>
-              <button class="term-cmd-chip" data-cmd="about">about</button>
-              <button class="term-cmd-chip" data-cmd="skills">skills</button>
-              <button class="term-cmd-chip" data-cmd="projects">projects</button>
-              <button class="term-cmd-chip" data-cmd="journey">journey</button>
-              <button class="term-cmd-chip" data-cmd="contact">contact</button>
-              <button class="term-cmd-chip" data-cmd="sudo rudra">sudo rudra</button>
-              <button class="term-cmd-chip" data-cmd="clear">clear</button>
-            </div>
+          <div class="mindmap-node">
+            <h4>Python &amp; AI</h4>
+            <p>Applying Python, OpenCV, and automation to turn real-world problems into reliable tools.</p>
+          </div>
+
+          <div class="mindmap-node">
+            <h4>Responsive Systems</h4>
+            <p>Ensuring every layout adapts cleanly across desktop, tablet, and mobile screens.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         6. EDUCATION & MY BUILDING JOURNEY
-         ====================================================================== -->
+    <!-- 7. JOURNEY & EDUCATION -->
     <section id="journey">
       <div class="container">
-        <div class="text-center">
-          <span class="section-badge">GROWTH VECTOR</span>
-          <h2 class="section-title">My Building <span class="text-gradient">Journey.</span></h2>
-          <p class="section-subtitle">
-            The progression of self-directed projects, problem-solving experiments, and academic milestones shaping my engineering capabilities.
-          </p>
+        <div class="reveal">
+          <div class="section-kicker">06 // MILESTONES &amp; EDUCATION</div>
+          <h2 class="section-display">My <span class="muted">journey.</span></h2>
         </div>
 
-        <div class="journey-timeline">
-          <!-- Stage 1 -->
-          <div class="timeline-item active">
-            <div class="timeline-node"></div>
-            <div class="timeline-card">
-              <div class="timeline-meta">
-                <span class="timeline-phase">PHASE 01 // FOUNDATIONS</span>
-                <span class="timeline-badge">LOGIC &amp; MEMORY</span>
-              </div>
-              <h3 class="timeline-title">Computational Thinking &amp; C Programming</h3>
-              <p class="timeline-desc">
-                Learned foundational computer science principles: pointers, dynamic memory allocation, recursion, array manipulation, and fundamental data structures.
-              </p>
+        <div class="journey-list">
+          <div class="journey-card reveal">
+            <span class="journey-pill">ACADEMIC TRACK</span>
+            <h3>Bachelor of Computer Applications (BCA)</h3>
+            <p>Undergraduate degree focusing on OOP (Java/C++), Data Structures &amp; Algorithms, DBMS &amp; SQL, Computer Networks, Operating Systems, and Web Technologies.</p>
+            <div class="case-chips">
+              <span class="case-chip">Active Enrollment</span>
+              <span class="case-chip">DSA</span>
+              <span class="case-chip">DBMS</span>
             </div>
           </div>
 
-          <!-- Stage 2 -->
-          <div class="timeline-item active">
-            <div class="timeline-node"></div>
-            <div class="timeline-card">
-              <div class="timeline-meta">
-                <span class="timeline-phase">PHASE 02 // WEB ARCHITECTURE</span>
-                <span class="timeline-badge">INTERACTIVE FRONTEND</span>
-              </div>
-              <h3 class="timeline-title">Web Standards &amp; JavaScript (ES6+)</h3>
-              <p class="timeline-desc">
-                Mastered HTML5 semantic documents, CSS custom layouts, responsive design, event-driven JavaScript, DOM APIs, and asynchronous data fetching.
-              </p>
-            </div>
-          </div>
-
-          <!-- Stage 3 -->
-          <div class="timeline-item active">
-            <div class="timeline-node"></div>
-            <div class="timeline-card">
-              <div class="timeline-meta">
-                <span class="timeline-phase">PHASE 03 // SCRIPTING &amp; BACKEND</span>
-                <span class="timeline-badge">AUTOMATION</span>
-              </div>
-              <h3 class="timeline-title">Python Automation &amp; Database Architecture</h3>
-              <p class="timeline-desc">
-                Applied Python to automate repetitive workflows, parse complex data sets, interface with SQLite databases, and build lightweight RESTful endpoints with Flask.
-              </p>
-            </div>
-          </div>
-
-          <!-- Stage 4 -->
-          <div class="timeline-item active">
-            <div class="timeline-node"></div>
-            <div class="timeline-card">
-              <div class="timeline-meta">
-                <span class="timeline-phase">PHASE 04 // COMPUTER VISION</span>
-                <span class="timeline-badge">APPLIED AI</span>
-              </div>
-              <h3 class="timeline-title">Smart Attendance System &amp; OpenCV</h3>
-              <p class="timeline-desc">
-                Engineered an automated real-time biometric attendance pipeline utilizing computer vision feature extraction, multi-face tracking, and database logging.
-              </p>
-            </div>
-          </div>
-
-          <!-- Stage 5 -->
-          <div class="timeline-item active">
-            <div class="timeline-node"></div>
-            <div class="timeline-card">
-              <div class="timeline-meta">
-                <span class="timeline-phase">PHASE 05 // CREATIVE COMPUTING</span>
-                <span class="timeline-badge">3D &amp; SPATIAL</span>
-              </div>
-              <h3 class="timeline-title">Three.js, WebGL &amp; Rudra.OS</h3>
-              <p class="timeline-desc">
-                Built this 3D developer universe combining procedural mesh generation, WebGL shaders, zero-dependency Web Audio synthesizers, and magnetic interactions.
-              </p>
-            </div>
-          </div>
-
-          <!-- Stage 6 -->
-          <div class="timeline-item">
-            <div class="timeline-node"></div>
-            <div class="timeline-card">
-              <div class="timeline-meta">
-                <span class="timeline-phase">PHASE 06 // CURRENT FOCUS</span>
-                <span class="timeline-badge">ALGORITHMIC MASTERY</span>
-              </div>
-              <h3 class="timeline-title">Data Structures &amp; Problem Solving</h3>
-              <p class="timeline-desc">
-                Intensive practice on algorithmic complexity, dynamic programming, tree/graph algorithms, and participating in development challenges.
-              </p>
-            </div>
-          </div>
-
-          <!-- Stage 7 -->
-          <div class="timeline-item">
-            <div class="timeline-node"></div>
-            <div class="timeline-card">
-              <div class="timeline-meta">
-                <span class="timeline-phase">PHASE 07 // NEXT TARGET</span>
-                <span class="timeline-badge">ENTERPRISE CLOUD</span>
-              </div>
-              <h3 class="timeline-title">Distributed Systems &amp; Cloud Deployment</h3>
-              <p class="timeline-desc">
-                Targeting containerized microservices (Docker), cloud deployment, and scalable production-ready software engineering.
-              </p>
+          <div class="journey-card reveal">
+            <span class="journey-pill">COMPUTER VISION &amp; AI</span>
+            <h3>Applied Python, OpenCV &amp; Automation</h3>
+            <p>Engineered real-time biometric facial recognition (Smart Attendance System) and voice-driven desktop automation (Rudra Jarvis AI) from scratch.</p>
+            <div class="case-chips">
+              <span class="case-chip">Python</span>
+              <span class="case-chip">OpenCV</span>
+              <span class="case-chip">Flask</span>
+              <span class="case-chip">SQLite</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         7. EDUCATION SECTION
-         ====================================================================== -->
-    <section id="education">
-      <div class="container">
-        <div class="text-center">
-          <span class="section-badge">ACADEMIC FOUNDATION</span>
-          <h2 class="section-title">Academic <span class="text-gradient">Track.</span></h2>
-          <p class="section-subtitle">
-            Formal education focusing on computer science, application development, and software design.
-          </p>
-        </div>
-
-        <div style="max-width: 860px; margin: 3rem auto 0;">
-          <div class="identity-card-block" style="border-left: 4px solid var(--cyan-core);">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
-              <div>
-                <h3 style="font-family: var(--font-heading); font-size: 1.35rem; color: #fff;">Bachelor of Computer Applications (BCA)</h3>
-                <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--cyan-core); margin-top: 0.25rem;">
-                  Undergraduate Degree // Computer Science &amp; Software Engineering
-                </div>
-              </div>
-              <span class="timeline-badge" style="background: rgba(0, 240, 255, 0.1); color: var(--cyan-core); border: 1px solid var(--border-cyan);">
-                ACTIVE ENROLLMENT
-              </span>
-            </div>
-            <p class="identity-card-text">
-              Coursework and core disciplines encompass Object-Oriented Programming (Java/C++), Data Structures &amp; Algorithms, Database Management Systems (DBMS &amp; SQL), Computer Networks, Operating Systems, and Web Technologies.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         8. GITHUB ANALYTICS COMMAND CENTER
-         ====================================================================== -->
-    <section id="github">
-      <div class="container">
-        <div class="text-center">
-          <span class="section-badge">CODE TELEMETRY</span>
-          <h2 class="section-title">GitHub <span class="text-gradient">Analytics HUD.</span></h2>
-          <p class="section-subtitle">
-            An overview of open-source repository activity, primary code distribution, and developer workflows.
-          </p>
-        </div>
-
-        <div class="github-hud-container">
-          <div class="github-metrics-grid">
-            <div class="metric-hud-item">
-              <div class="metric-hud-label">PRIMARY LANGUAGE</div>
-              <div class="metric-hud-value">Python</div>
-              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">42% Repository Volume</div>
-            </div>
-            <div class="metric-hud-item">
-              <div class="metric-hud-label">FRONTEND STACK</div>
-              <div class="metric-hud-value" style="color: var(--blue-soft);">JS / WebGL</div>
-              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">34% Interactive Logic</div>
-            </div>
-            <div class="metric-hud-item">
-              <div class="metric-hud-label">DATA &amp; SYSTEMS</div>
-              <div class="metric-hud-value" style="color: var(--emerald-core);">SQL / C</div>
-              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">24% Core Storage</div>
-            </div>
-          </div>
-
-          <!-- Futuristic Language Distribution Bar -->
-          <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
-            LANGUAGE COMPOSITION TELEMETRY:
-          </div>
-          <div class="languages-bar">
-            <div class="lang-segment" style="width: 42%; background: #00f0ff;" title="Python: 42%"></div>
-            <div class="lang-segment" style="width: 25%; background: #facc15;" title="JavaScript: 25%"></div>
-            <div class="lang-segment" style="width: 15%; background: #38bdf8;" title="CSS & HTML: 15%"></div>
-            <div class="lang-segment" style="width: 10%; background: #f97316;" title="SQL: 10%"></div>
-            <div class="lang-segment" style="width: 8%; background: #a855f7;" title="C/Java: 8%"></div>
-          </div>
-
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; flex-wrap: wrap; gap: 1rem;">
-            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary);">
-              EXPLORE ACTIVE REPOSITORIES &amp; SOURCE RELEASES ON GITHUB
-            </div>
-            <a href="https://github.com/RUDRACR72010" target="_blank" class="btn btn-primary">
-              <i data-lucide="github" class="btn-icon"></i>
-              <span>OPEN GITHUB PROFILE</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         9. CONTACT: COMMUNICATION PORTAL ("OPEN A CHANNEL")
-         ====================================================================== -->
+    <!-- 8. CONTACT -->
     <section id="contact">
       <div class="container">
-        <div class="text-center">
-          <span class="section-badge">COMMUNICATION UPLINK</span>
-          <h2 class="section-title">Let's Build <span class="text-gradient">Something.</span></h2>
-          <p class="section-subtitle">
-            Have an idea, project, or opportunity? Let's turn it into real, working software.
-          </p>
+        <div class="reveal">
+          <div class="section-kicker">07 // CONTACT</div>
+          <h2 class="section-display">Have a project<br><span class="muted">in mind?</span></h2>
+          <p class="about-lead">Whether you have an idea, an internship, or a collaboration in mind, let's talk about it.</p>
         </div>
 
         <div class="contact-grid">
-          <!-- Direct Uplinks -->
-          <div class="contact-info-panel">
-            <a href="mailto:rudrapratapshrivastava4@gmail.com" class="comms-link-item">
-              <div class="comms-icon-wrap">
-                <i data-lucide="mail"></i>
-              </div>
-              <div class="comms-detail">
-                <h4>DIRECT EMAIL</h4>
-                <p>rudrapratapshrivastava4@gmail.com</p>
+          <div class="reveal">
+            <h3 class="contact-heading">
+              Let's make something
+              <span>meaningful.</span>
+            </h3>
+
+            <a href="mailto:rudrapratapshrivastava4@gmail.com" class="contact-item">
+              <div class="contact-item-icon"><i data-lucide="mail" style="width: 18px; height: 18px;"></i></div>
+              <div>
+                <div class="badge-label">EMAIL</div>
+                <div class="badge-value">rudrapratapshrivastava4@gmail.com</div>
               </div>
             </a>
 
-            <a href="https://github.com/RUDRACR72010" target="_blank" rel="noopener noreferrer" class="comms-link-item">
-              <div class="comms-icon-wrap">
-                <i data-lucide="github"></i>
+            <div class="contact-item">
+              <div class="contact-item-icon"><i data-lucide="map-pin" style="width: 18px; height: 18px;"></i></div>
+              <div>
+                <div class="badge-label">BASED IN</div>
+                <div class="badge-value">India · Working worldwide</div>
               </div>
-              <div class="comms-detail">
-                <h4>GITHUB PROFILE</h4>
-                <p>github.com/RUDRACR72010</p>
-              </div>
-            </a>
+            </div>
 
-            <a href="https://www.linkedin.com/in/rudra-pratap-bb520a39a?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="comms-link-item">
-              <div class="comms-icon-wrap">
-                <i data-lucide="linkedin"></i>
-              </div>
-              <div class="comms-detail">
-                <h4>LINKEDIN NETWORK</h4>
-                <p>linkedin.com/in/rudra-pratap-bb520a39a</p>
+            <a href="https://www.linkedin.com/in/rudra-pratap-bb520a39a" target="_blank" rel="noopener noreferrer" class="contact-item">
+              <div class="contact-item-icon"><i data-lucide="linkedin" style="width: 18px; height: 18px;"></i></div>
+              <div>
+                <div class="badge-label">LINKEDIN</div>
+                <div class="badge-value">Connect with Rudra Pratap</div>
               </div>
             </a>
           </div>
 
-          <!-- Interactive Holographic Transmission Form -->
-          <div class="uplink-form-card">
-            <form id="uplink-contact-form">
-              <div class="form-group">
-                <label class="form-label" for="contact-name">IDENTIFIER // YOUR NAME</label>
-                <input type="text" id="contact-name" class="form-input" placeholder="e.g. Sarah Connor" required>
+          <div class="contact-form-card reveal">
+            <form id="editorial-contact-form">
+              <div class="form-row-2">
+                <div class="field-group">
+                  <label class="field-label" for="contact-name">Your name</label>
+                  <input id="contact-name" class="field-input" type="text" placeholder="John Doe" required>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="contact-email">Email address</label>
+                  <input id="contact-email" class="field-input" type="email" placeholder="john@example.com" required>
+                </div>
               </div>
 
-              <div class="form-group">
-                <label class="form-label" for="contact-email">RETURN FREQUENCY // EMAIL</label>
-                <input type="email" id="contact-email" class="form-input" placeholder="e.g. sarah@cyberdyne.io" required>
+              <div class="field-group">
+                <label class="field-label" for="contact-type">What are you looking to build?</label>
+                <select id="contact-type" class="field-select">
+                  <option value="web">Web Application / Portfolio</option>
+                  <option value="python">Python Automation / AI</option>
+                  <option value="cv">Computer Vision Project</option>
+                  <option value="other">Other Collaboration</option>
+                </select>
               </div>
 
-              <div class="form-group">
-                <label class="form-label" for="contact-msg">TRANSMISSION // MESSAGE</label>
-                <textarea id="contact-msg" class="form-textarea" placeholder="Discuss an internship, project collaboration, or technical idea..." required></textarea>
+              <div class="field-group">
+                <label class="field-label" for="contact-message">Tell me about it</label>
+                <textarea id="contact-message" class="field-textarea" placeholder="Tell me what you're building, what you need, and your timeline..." required></textarea>
               </div>
 
-              <button type="submit" id="uplink-submit-btn" class="btn btn-primary" style="width: 100%;">
-                <span>INITIALIZE CONNECTION</span>
-                <i data-lucide="send" class="btn-icon"></i>
+              <button type="submit" class="btn-primary-dark" style="width: 100%; justify-content: center;">
+                <span>Send message</span>
+                <i data-lucide="send" style="width: 16px; height: 16px;"></i>
               </button>
+              <p id="contact-status" style="margin-top: 0.75rem; font-size: 0.85rem; color: var(--ink-secondary);"></p>
             </form>
           </div>
         </div>
@@ -953,139 +665,72 @@
 
   </main>
 
-  <!-- ==========================================================================
-       FOOTER
-       ========================================================================== -->
-  <footer class="footer-hud">
-    <div class="container">
-      <div class="footer-content">
-        <div class="footer-logo">RUDRA PRATAP SHRIVASTAVA</div>
-        <div class="footer-motto">BUILD • LEARN • CREATE</div>
-
-        <div class="footer-links">
-          <a href="https://github.com/RUDRACR72010" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://www.linkedin.com/in/rudra-pratap-bb520a39a?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a href="mailto:rudrapratapshrivastava4@gmail.com">Email</a>
-          <a href="#hero">Back to Top</a>
-        </div>
-
-        <div class="footer-credits">
-          &copy; 2026 Rudra Pratap Shrivastava. Designed &amp; built with curiosity.
-        </div>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Rudra Pratap Shrivastava © 2026</span>
+      <div class="footer-links">
+        <a href="https://github.com/RUDRACR72010" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/rudra-pratap-bb520a39a" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="mailto:rudrapratapshrivastava4@gmail.com">Email</a>
       </div>
     </div>
   </footer>
 
-  <!-- ==========================================================================
-       FULL-SCREEN PROJECT LAB MODAL
-       ========================================================================== -->
-  <div id="project-lab-overlay" class="project-lab-overlay" role="dialog" aria-modal="true">
-    <div class="lab-modal-window">
+  <!-- ======================================================================
+       PROJECT ARCHITECTURE MODAL (POWERED BY 03-js/project-lab.js)
+       ====================================================================== -->
+  <div id="project-lab-overlay" class="lab-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="lab-project-title">
+    <div class="lab-modal-card">
       <div class="lab-modal-header">
-        <div class="lab-header-title" id="lab-project-title">PROJECT LAB // SYSTEM SCHEMATICS</div>
-        <button id="lab-close-btn" class="lab-close-btn" aria-label="Close Project Lab">
-          <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+        <div>
+          <h3 id="lab-project-title" style="font-family: var(--font-display); font-size: 1.5rem;">Project Architecture</h3>
+          <p id="lab-project-desc" style="color: var(--ink-secondary); font-size: 0.92rem; margin-top: 0.35rem;"></p>
+        </div>
+        <button id="lab-close-btn" class="lab-modal-close" type="button" aria-label="Close">
+          <i data-lucide="x" style="width: 18px; height: 18px;"></i>
         </button>
       </div>
 
-      <div class="lab-modal-body">
-        <div class="lab-overview-grid">
-          <div>
-            <h4 class="lab-section-title"><i data-lucide="file-text"></i> System Overview</h4>
-            <p id="lab-project-desc" style="color: var(--text-secondary); line-height: 1.7;"></p>
+      <div class="lab-section">
+        <h4>Problem Statement</h4>
+        <p id="lab-problem-text" style="font-size: 0.92rem; color: var(--ink-secondary);"></p>
+      </div>
 
-            <h4 class="lab-section-title" style="margin-top: 1.5rem;"><i data-lucide="alert-circle"></i> Problem Addressed</h4>
-            <p id="lab-problem-text" style="color: var(--text-secondary); line-height: 1.7;"></p>
+      <div class="lab-section">
+        <h4>Architecture Solution</h4>
+        <p id="lab-solution-text" style="font-size: 0.92rem; color: var(--ink-secondary);"></p>
+      </div>
 
-            <h4 class="lab-section-title" style="margin-top: 1.5rem;"><i data-lucide="check-circle-2"></i> Engineered Solution</h4>
-            <p id="lab-solution-text" style="color: var(--text-secondary); line-height: 1.7;"></p>
-          </div>
+      <div class="lab-section">
+        <h4>Technology Stack</h4>
+        <div id="lab-tech-container" class="case-chips"></div>
+      </div>
 
-          <div>
-            <h4 class="lab-section-title"><i data-lucide="layers"></i> Architecture Pipeline</h4>
-            <div class="lab-architecture-box">
-              <div>DATA-FLOW PIPELINE:</div>
-              <div id="lab-flow-container" class="lab-diagram-flow"></div>
-            </div>
+      <div class="lab-section">
+        <h4>Data Flow Pipeline</h4>
+        <div id="lab-flow-container" class="lab-flow-list"></div>
+      </div>
 
-            <h4 class="lab-section-title" style="margin-top: 1.5rem;"><i data-lucide="cpu"></i> Technology Stack</h4>
-            <div id="lab-tech-container" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
-          </div>
-        </div>
+      <div class="lab-section">
+        <h4>Key Engineering Features</h4>
+        <ul id="lab-features-list" style="padding-left: 1.25rem; font-size: 0.9rem; color: var(--ink-secondary);"></ul>
+      </div>
 
-        <div>
-          <h4 class="lab-section-title"><i data-lucide="sparkles"></i> Key Capabilities &amp; Features</h4>
-          <ul id="lab-features-list" style="padding-left: 1.25rem;"></ul>
-        </div>
-
-        <div style="display: flex; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); flex-wrap: wrap;">
-          <a id="lab-github-btn" href="#" target="_blank" class="btn btn-primary">
-            <i data-lucide="github" class="btn-icon"></i>
-            <span>VIEW CODE REPOSITORY</span>
-          </a>
-          <a id="lab-demo-btn" href="#" class="btn btn-secondary">
-            <i data-lucide="external-link" class="btn-icon"></i>
-            <span>LIVE INTERACTIVE TEST</span>
-          </a>
-        </div>
+      <div style="margin-top: 1.75rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a id="lab-github-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary-dark">
+          <i data-lucide="github" style="width: 16px; height: 16px;"></i>
+          <span>View Code Repository</span>
+        </a>
+        <a id="lab-demo-btn" href="#" class="btn-outline-light">
+          <span>Live Demo</span>
+        </a>
       </div>
     </div>
   </div>
 
-  <!-- ==========================================================================
-       AURA.AI DIGITAL ASSISTANT WIDGET
-       ========================================================================== -->
-  <div id="aura-orb-trigger" class="aura-orb-trigger" title="Talk to AURA.AI">
-    <div class="aura-orb-pulse-ring"></div>
-    <i data-lucide="bot" class="aura-orb-icon"></i>
-    <span class="aura-orb-tooltip">AURA.AI // GUIDE</span>
-  </div>
-
-  <div id="aura-chat-window" class="aura-chat-window" role="dialog">
-    <div class="aura-header">
-      <div class="aura-brand">
-        <div class="aura-avatar-mini">A</div>
-        <div class="aura-title-text">
-          <span class="aura-name">AURA.AI</span>
-          <span class="aura-status">● RUDRA'S DIGITAL GUIDE</span>
-        </div>
-      </div>
-      <button id="aura-close-btn" class="aura-close-btn" aria-label="Close Assistant">
-        <i data-lucide="x" style="width: 18px; height: 18px;"></i>
-      </button>
-    </div>
-
-    <div id="aura-messages" class="aura-messages">
-      <div class="aura-msg-bubble aura-msg-bot">
-        Greetings! I am <strong>AURA.AI</strong>, Rudra's digital portfolio guide. You can ask me about Rudra's <strong>background</strong>, <strong>education (BCA)</strong>, <strong>projects</strong> (such as the Smart Attendance System), or how to <strong>contact him</strong>.
-      </div>
-    </div>
-
-    <div class="aura-suggestions">
-      <button class="aura-chip" data-query="Who is Rudra?">Who is Rudra?</button>
-      <button class="aura-chip" data-query="Show me his projects">Show projects</button>
-      <button class="aura-chip" data-query="What technologies does he use?">Tech stack?</button>
-      <button class="aura-chip" data-query="Contact Rudra">Contact him</button>
-    </div>
-
-    <div class="aura-input-bar">
-      <input type="text" id="aura-input" class="aura-input" placeholder="Ask AURA a question..." autocomplete="off">
-      <button id="aura-send-btn" class="aura-send-btn" aria-label="Send Message">
-        <i data-lucide="send" style="width: 16px; height: 16px;"></i>
-      </button>
-    </div>
-  </div>
-
-  <!-- ==========================================================================
-       SCRIPTS (MODULAR ES6)
-       ========================================================================== -->
-  <script src="js/audio.js"></script>
-  <script src="js/cursor.js"></script>
-  <script src="js/scene3d.js"></script>
-  <script src="js/constellation.js"></script>
-  <script src="js/terminal.js"></script>
-  <script src="js/aura.js"></script>
-  <script src="js/project-lab.js"></script>
-  <script src="js/main.js"></script>
+  <!-- Scripts -->
+  <script src="03-js/warp-field.js"></script>
+  <script src="03-js/project-lab.js"></script>
+  <script src="03-js/editorial.js"></script>
 </body>
 </html>

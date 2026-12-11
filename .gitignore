@@ -3,3 +3,6 @@ node_modules/
 .DS_Store
 *.log
 .vercel
+06-archive/_kage_source/
+06-archive/public/
+*.zip

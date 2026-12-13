@@ -501,12 +501,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const mobileBtn = document.getElementById("mobile-menu-btn");
   const mobileDrawer = document.getElementById("mobile-drawer");
   if (mobileBtn && mobileDrawer) {
+    const setDrawerState = (open) => {
+      mobileDrawer.classList.toggle("is-open", open);
+      document.body.classList.toggle("drawer-open", open);
+      mobileBtn.setAttribute("aria-expanded", String(open));
+      mobileBtn.innerHTML = `<i data-lucide="${open ? "x" : "menu"}" style="width: 18px; height: 18px;"></i>`;
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    };
+
     mobileBtn.addEventListener("click", () => {
-      mobileDrawer.classList.toggle("is-open");
+      setDrawerState(!mobileDrawer.classList.contains("is-open"));
     });
+
     mobileDrawer.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => mobileDrawer.classList.remove("is-open"));
+      link.addEventListener("click", () => setDrawerState(false));
     });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 900 && mobileDrawer.classList.contains("is-open")) {
+        setDrawerState(false);
+      }
+    }, { passive: true });
   }
 
   const navLinks = document.querySelectorAll(".nav-link");
@@ -669,13 +686,29 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 3D Cylindrical / Drum Scroll Animation on every section
+  // 3D Cylindrical / Drum Scroll Animation on desktop viewports only
   if (!prefersReducedMotion) {
     const scrollSections = Array.from(document.querySelectorAll("main > section"));
+    const desktopMq = window.matchMedia("(min-width: 901px)");
     let lastScrollY = window.scrollY;
     let scrollVelocity = 0;
 
+    const resetSectionContainers = () => {
+      scrollSections.forEach((sec) => {
+        const container = sec.querySelector(":scope > .container");
+        if (container) {
+          container.style.transform = "";
+          container.style.opacity = "";
+        }
+      });
+    };
+
     const updateSectionDrum = () => {
+      if (!desktopMq.matches) {
+        resetSectionContainers();
+        return;
+      }
+
       const vh = window.innerHeight || 1;
       const currentY = window.scrollY;
       const rawDelta = currentY - lastScrollY;
@@ -710,7 +743,18 @@ document.addEventListener("DOMContentLoaded", () => {
       requestAnimationFrame(updateSectionDrum);
     };
 
-    requestAnimationFrame(updateSectionDrum);
+    desktopMq.addEventListener("change", (e) => {
+      if (e.matches) {
+        lastScrollY = window.scrollY;
+        requestAnimationFrame(updateSectionDrum);
+      } else {
+        resetSectionContainers();
+      }
+    });
+
+    if (desktopMq.matches) {
+      requestAnimationFrame(updateSectionDrum);
+    }
   }
 
   // 7. Contact form feedback

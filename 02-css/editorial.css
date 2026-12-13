@@ -36,6 +36,7 @@ html {
   font-size: 16px;
   line-height: 1.6;
   overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -43,8 +44,13 @@ body {
   background: #02040a;
   color: #f5f7fa;
   overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
   transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+}
+
+body.drawer-open {
+  overflow: hidden;
 }
 
 ::selection {
@@ -728,7 +734,22 @@ html[data-theme="light"] .rope-tooltip {
 
 @media (max-width: 768px) {
   .theme-rope-widget {
-    right: 6px;
+    right: 2px;
+    width: 72px;
+    height: 185px;
+  }
+  .nav-actions {
+    padding-right: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .nav-actions .btn-pill-dark {
+    display: none;
+  }
+  .nav-actions {
+    gap: 0.55rem;
+    padding-right: 42px;
   }
 }
 
@@ -861,7 +882,10 @@ html[data-theme="light"] .rope-tooltip {
   border-radius: 10px;
   background: var(--bg-card);
   border: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+  flex-shrink: 0;
   place-items: center;
+  transition: border-color 0.2s, transform 0.2s;
 }
 
 .mobile-drawer {
@@ -869,23 +893,51 @@ html[data-theme="light"] .rope-tooltip {
   position: fixed;
   inset: 72px 0 0 0;
   background: rgba(2, 4, 10, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   color: #ffffff;
   z-index: 490;
-  padding: 2rem;
+  padding: 1.75rem 1.5rem 2.5rem;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.5rem;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .mobile-drawer.is-open {
   display: flex;
+  animation: drawerFadeIn 0.25s var(--ease-out) both;
+}
+
+@keyframes drawerFadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .mobile-drawer a {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 600;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--border-hairline);
+  padding: 0.8rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mobile-drawer .mobile-drawer-cta {
+  margin-top: 1.25rem;
+  border-bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: var(--radius-pill);
+  background: #34d399;
+  color: #02040a;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 @media (max-width: 900px) {
@@ -2230,6 +2282,15 @@ html[data-theme="light"] .mobile-drawer {
   color: var(--ink-primary);
 }
 
+html[data-theme="light"] .mobile-drawer a {
+  border-bottom-color: var(--border-hairline);
+}
+
+html[data-theme="light"] .mobile-drawer .mobile-drawer-cta {
+  background: var(--ink-primary);
+  color: #ffffff;
+}
+
 html[data-theme="light"] #hero {
   color: var(--ink-primary);
 }
@@ -2328,4 +2389,112 @@ html[data-theme="light"] .editorial-cursor.is-hover {
 
 html[data-theme="light"] .cursor-glow {
   background: radial-gradient(circle, rgba(13, 13, 15, 0.08) 0%, rgba(13, 13, 15, 0.03) 45%, transparent 72%);
+}
+
+/* ==========================================================================
+   MOBILE RESPONSIVE POLISH & GLITCH FIXES
+   ========================================================================== */
+@media (max-width: 768px) {
+  section {
+    padding: 4rem 0;
+    perspective: none;
+  }
+
+  #hero {
+    padding: 2.75rem 0 4rem;
+    min-height: auto;
+  }
+
+  .hero-name {
+    font-size: clamp(2.8rem, 12vw, 4.2rem);
+  }
+
+  .hero-role-line {
+    font-size: clamp(1.35rem, 5.6vw, 2rem);
+  }
+
+  .hero-desc {
+    margin-top: 1.25rem;
+    font-size: 0.98rem;
+  }
+
+  .hero-meta-bar {
+    margin-top: 2.25rem;
+    gap: 1.5rem 2.25rem;
+  }
+
+  .section-display {
+    font-size: clamp(2rem, 8.5vw, 3rem);
+  }
+
+  .service-card,
+  .project-showcase,
+  .journey-card,
+  .contact-form-card {
+    padding: 1.5rem;
+    border-radius: 20px;
+  }
+
+  .mindmap-hub {
+    width: 155px;
+    height: 155px;
+  }
+
+  .lab-modal-card {
+    padding: 1.35rem;
+    border-radius: 20px;
+    max-height: 90vh;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 1.25rem;
+  }
+
+  .hero-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-cta-row .btn-primary-dark,
+  .hero-cta-row .btn-outline-light {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .vanta-expedition-frame {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .floating-badge {
+    padding: 0.55rem 0.8rem;
+    border-radius: 11px;
+  }
+
+  .floating-badge.top-right {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  .floating-badge.bottom-left {
+    bottom: 0.75rem;
+    left: 0.75rem;
+  }
+
+  .skill-chip-card {
+    min-width: 175px;
+    padding: 1rem 1.15rem;
+  }
+
+  .proj-tab-btn {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.7rem;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    text-align: center;
+  }
 }

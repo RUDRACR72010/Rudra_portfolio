@@ -3,8 +3,7 @@
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-  // 0. Dark & Light theme toggle with localStorage persistence
-  const themeBtn = document.getElementById("theme-toggle-btn");
+  // 0. Dark & Light theme persistence (controlled via pull rope)
   const applyTheme = (theme) => {
     const isLight = theme === "light";
     if (isLight) {
@@ -12,45 +11,275 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       document.documentElement.removeAttribute("data-theme");
     }
-    if (themeBtn) {
-      themeBtn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
-      themeBtn.innerHTML = `<i data-lucide="${isLight ? "moon" : "sun"}" style="width: 17px; height: 17px;"></i>`;
-    }
-    if (window.lucide && typeof window.lucide.createIcons === "function") {
-      window.lucide.createIcons();
-    }
   };
 
   const savedTheme = localStorage.getItem("rudra-theme") || "dark";
   applyTheme(savedTheme);
 
-  if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-      const nextTheme = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-      localStorage.setItem("rudra-theme", nextTheme);
-      applyTheme(nextTheme);
+  const toggleTheme = () => {
+    const nextTheme = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    localStorage.setItem("rudra-theme", nextTheme);
+    applyTheme(nextTheme);
+  };
+
+  // 0b. Interactive Dark / Light Mode Pull Rope with Spring Physics
+  const ropeHandle = document.getElementById("theme-rope-handle");
+  const ropePath = document.getElementById("theme-rope-path");
+  if (ropeHandle && ropePath) {
+    const restX = 0;
+    const restY = 94;
+    const pullThreshold = restY + 38;
+    const maxPullY = 165;
+    const maxSwingX = 36;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let posX = restX;
+    let posY = restY;
+    let velX = 0;
+    let velY = 0;
+    let lastPhysicsTime = 0;
+    let isDragging = false;
+    let dragMoved = false;
+    let startClientX = 0;
+    let startClientY = 0;
+    let startPosX = restX;
+    let startPosY = restY;
+    let rafId = null;
+
+    const renderRope = () => {
+      const hx = 42 + posX;
+      const hy = posY + 2;
+      const cx = 42 + posX * 0.45;
+      const cy = (4 + hy) * 0.52;
+      ropePath.setAttribute("d", `M 42 4 Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${hx.toFixed(2)} ${hy.toFixed(2)}`);
+
+      const angle = Math.max(-18, Math.min(18, -posX * 0.42));
+      ropeHandle.style.transform = `translate3d(calc(-50% + ${posX.toFixed(2)}px), ${posY.toFixed(2)}px, 0) rotate(${angle.toFixed(2)}deg)`;
+      ropeHandle.classList.toggle("is-armed", posY >= pullThreshold);
+    };
+
+    const stepPhysics = (now) => {
+      if (isDragging) {
+        rafId = null;
+        return;
+      }
+
+      const dt = lastPhysicsTime ? Math.min((now - lastPhysicsTime) / 1000, 0.032) : 1 / 60;
+      lastPhysicsTime = now;
+
+      const stiffnessX = 200;
+      const stiffnessY = 260;
+      const dampingX = 10.5;
+      const dampingY = 12.5;
+
+      const accX = (restX - posX) * stiffnessX - velX * dampingX;
+      const accY = (restY - posY) * stiffnessY - velY * dampingY;
+
+      velX += accX * dt;
+      velY += accY * dt;
+      posX += velX * dt;
+      posY += velY * dt;
+
+      renderRope();
+
+      if (Math.abs(posX - restX) > 0.08 || Math.abs(posY - restY) > 0.08 || Math.abs(velX) > 1.5 || Math.abs(velY) > 1.5) {
+        rafId = requestAnimationFrame(stepPhysics);
+      } else {
+        posX = restX;
+        posY = restY;
+        velX = 0;
+        velY = 0;
+        lastPhysicsTime = 0;
+        renderRope();
+        rafId = null;
+      }
+    };
+
+    const ensurePhysicsRunning = () => {
+      if (!rafId && !reducedMotion) {
+        lastPhysicsTime = performance.now();
+        rafId = requestAnimationFrame(stepPhysics);
+      }
+    };
+
+    ropeHandle.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      isDragging = true;
+      dragMoved = false;
+      startClientX = e.clientX;
+      startClientY = e.clientY;
+      startPosX = posX;
+      startPosY = posY;
+      velX = 0;
+      velY = 0;
+      ropeHandle.classList.add("is-dragging");
+      if (ropeHandle.setPointerCapture) {
+        try { ropeHandle.setPointerCapture(e.pointerId); } catch (_) {}
+      }
     });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startClientX;
+      const dy = e.clientY - startClientY;
+      if (Math.hypot(dx, dy) > 5) dragMoved = true;
+
+      // Rubber-band resistance past threshold
+      const rawY = startPosY + dy;
+      const resistedY = rawY > restY
+        ? restY + Math.min(maxPullY - restY, (rawY - restY) * 0.78)
+        : Math.max(58, rawY);
+
+      posX = Math.max(-maxSwingX, Math.min(maxSwingX, startPosX + dx * 0.65));
+      posY = resistedY;
+      renderRope();
+    });
+
+    const releaseRope = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      ropeHandle.classList.remove("is-dragging");
+
+      if (!dragMoved) {
+        // Simple click/tap: smooth tug impulse and toggle theme
+        toggleTheme();
+        if (!reducedMotion) {
+          velY = 760;
+          velX = (Math.random() - 0.5) * 180;
+          ensurePhysicsRunning();
+        }
+        return;
+      }
+
+      if (posY >= pullThreshold) {
+        toggleTheme();
+      }
+      ropeHandle.classList.remove("is-armed");
+      ensurePhysicsRunning();
+    };
+
+    window.addEventListener("pointerup", releaseRope);
+    window.addEventListener("pointercancel", releaseRope);
+
+    // Subtle idle breeze when hovering
+    ropeHandle.addEventListener("mouseenter", () => {
+      if (!isDragging && !reducedMotion) {
+        velX += 95;
+        ensurePhysicsRunning();
+      }
+    });
+
+    renderRope();
   }
 
   if (window.lucide && typeof window.lucide.createIcons === "function") {
     window.lucide.createIcons();
   }
 
-  // 1. Intro overlay auto-dismiss + skip
+  // 1. Premium 1 - 100% Preloader & Curtain Reveal
   const introOverlay = document.getElementById("intro-overlay");
   const skipIntroBtn = document.getElementById("intro-skip-btn");
-  const closeIntro = () => {
-    if (introOverlay) introOverlay.classList.add("is-done");
-  };
+  const percentNumEl = document.getElementById("intro-percent-num");
+  const subMetricEl = document.getElementById("intro-sub-metric");
+  const statusTextEl = document.getElementById("intro-status-text");
+  const progressFillEl = document.getElementById("intro-progress-fill");
+  const progressBarEl = document.getElementById("intro-progressbar");
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   if (introOverlay) {
-    setTimeout(closeIntro, 2100);
-    if (skipIntroBtn) skipIntroBtn.addEventListener("click", closeIntro);
+    document.body.classList.add("intro-locked");
+    let currentProgress = 1;
+    let isDismissed = false;
+    let pageLoaded = document.readyState === "complete";
+    const startTime = performance.now();
+    const minDuration = 1950;
+    const maxHoldTime = 3600;
+
+    if (!pageLoaded) {
+      window.addEventListener("load", () => {
+        pageLoaded = true;
+      }, { once: true });
+    }
+
+    const getStatusLabel = (pct) => {
+      if (pct >= 100) return "SYSTEM READY";
+      if (pct >= 86) return "COMPILING EXPERIENCE";
+      if (pct >= 56) return "CALIBRATING INTERFACE";
+      if (pct >= 26) return "LOADING 3D SHADERS & ASSETS";
+      return "INITIALIZING KERNEL";
+    };
+
+    const renderProgress = (value) => {
+      const exact = Math.max(1, Math.min(100, value));
+      const clamped = Math.round(exact);
+      const padded = String(clamped).padStart(2, "0");
+      if (percentNumEl) percentNumEl.textContent = padded;
+      if (subMetricEl) subMetricEl.textContent = `${padded} / 100`;
+      if (progressFillEl) progressFillEl.style.width = `${exact.toFixed(2)}%`;
+      if (progressBarEl) progressBarEl.setAttribute("aria-valuenow", String(clamped));
+      if (statusTextEl) {
+        const nextLabel = getStatusLabel(clamped);
+        if (statusTextEl.textContent !== nextLabel) {
+          statusTextEl.textContent = nextLabel;
+        }
+      }
+    };
+
+    const dismissIntro = () => {
+      if (isDismissed) return;
+      isDismissed = true;
+      renderProgress(100);
+      introOverlay.classList.add("is-completing");
+      setTimeout(() => {
+        introOverlay.classList.add("is-done");
+        document.body.classList.remove("intro-locked");
+      }, 220);
+    };
+
+    if (skipIntroBtn) {
+      skipIntroBtn.addEventListener("click", dismissIntro);
+    }
+
+    if (prefersReducedMotion) {
+      renderProgress(100);
+      setTimeout(dismissIntro, 180);
+    } else {
+      let lastTickTime = startTime;
+      const tick = (now) => {
+        if (isDismissed) return;
+        const dt = Math.min((now - lastTickTime) / 1000, 0.05);
+        lastTickTime = now;
+
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / minDuration);
+        // Smooth ease-out curve from 1 to 96, then finish to 100 once loaded
+        const eased = 1 - Math.pow(1 - t, 3);
+        const readyToFinish = (pageLoaded && elapsed >= minDuration) || elapsed >= maxHoldTime;
+        const target = readyToFinish ? 100 : 1 + eased * 95;
+
+        const lerpSpeed = readyToFinish ? 12 : 8.5;
+        currentProgress += (target - currentProgress) * (1 - Math.exp(-lerpSpeed * dt));
+        if (readyToFinish && currentProgress >= 99.5) {
+          currentProgress = 100;
+        }
+
+        renderProgress(currentProgress);
+
+        if (currentProgress >= 100) {
+          setTimeout(dismissIntro, 240);
+          return;
+        }
+        requestAnimationFrame(tick);
+      };
+
+      renderProgress(1);
+      requestAnimationFrame(tick);
+    }
   }
 
   // 2. Smooth lerped cursor, ambient glow & 3D card tilt across all sections
   const cursor = document.getElementById("editorial-cursor");
   const cursorGlow = document.getElementById("cursor-glow");
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (window.matchMedia("(hover: hover)").matches && !prefersReducedMotion) {
     let targetX = window.innerWidth / 2;

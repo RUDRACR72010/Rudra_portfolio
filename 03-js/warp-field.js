@@ -22,13 +22,13 @@
 
   const OPTIONS = {
     variant: "letters",
-    speed: 15.0,
-    streakOpacity: 0.60,
-    tileOpacity: 0.90,
+    speed: 13.0,
+    streakOpacity: 0.34,
+    tileOpacity: 0.38,
     fov: 75,
     hue: 0,
-    saturation: 1.00,
-    brightness: 1.00,
+    saturation: 0.90,
+    brightness: 0.85,
   };
 
   const RECYCLE_Z = 200;

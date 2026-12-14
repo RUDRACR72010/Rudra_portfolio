@@ -1048,7 +1048,36 @@ section > .container {
   width: 100vw;
   height: 100vh;
   z-index: 0;
+  opacity: 0.56;
   pointer-events: none;
+}
+
+#hero .hero-grid > div:first-child {
+  position: relative;
+}
+
+#hero .hero-grid > div:first-child::before {
+  content: "";
+  position: absolute;
+  inset: -2.5rem -3rem;
+  z-index: -1;
+  border-radius: 36px;
+  background: radial-gradient(
+    ellipse at 42% 45%,
+    rgba(2, 4, 10, 0.78) 0%,
+    rgba(2, 4, 10, 0.45) 55%,
+    transparent 82%
+  );
+  pointer-events: none;
+}
+
+html[data-theme="light"] #hero .hero-grid > div:first-child::before {
+  background: radial-gradient(
+    ellipse at 42% 45%,
+    rgba(246, 246, 244, 0.85) 0%,
+    rgba(246, 246, 244, 0.48) 55%,
+    transparent 82%
+  );
 }
 
 #hero .container {

@@ -176,11 +176,17 @@ document.addEventListener("DOMContentLoaded", () => {
     window.lucide.createIcons();
   }
 
-  // 1. Premium 1 - 100% Preloader & Curtain Reveal
+  // 1. Interactive "PULL ME INTO your team" Intro + 1-100% Loader + Warp-Zoom Exit
   const introOverlay = document.getElementById("intro-overlay");
   const skipIntroBtn = document.getElementById("intro-skip-btn");
+  const hireMeBtn = document.getElementById("hire-me-btn");
+  const introStage = document.getElementById("intro-interactive-stage");
+  const handWrap = document.getElementById("intro-hand-wrap");
+  const pinchDot = document.getElementById("intro-pinch-dot");
+  const thread1 = document.getElementById("intro-thread-1");
+  const thread2 = document.getElementById("intro-thread-2");
+  const thread3 = document.getElementById("intro-thread-3");
   const percentNumEl = document.getElementById("intro-percent-num");
-  const subMetricEl = document.getElementById("intro-sub-metric");
   const statusTextEl = document.getElementById("intro-status-text");
   const progressFillEl = document.getElementById("intro-progress-fill");
   const progressBarEl = document.getElementById("intro-progressbar");
@@ -189,19 +195,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (introOverlay) {
     document.body.classList.add("intro-locked");
     let currentProgress = 1;
+    let isLoadingStarted = false;
     let isDismissed = false;
-    let pageLoaded = document.readyState === "complete";
-    const startTime = performance.now();
-    const minDuration = 1950;
-    const maxHoldTime = 3600;
-
-    if (!pageLoaded) {
-      window.addEventListener("load", () => {
-        pageLoaded = true;
-      }, { once: true });
-    }
+    let isEntering = !prefersReducedMotion;
+    let ropeCaught = prefersReducedMotion;
 
     const getStatusLabel = (pct) => {
+      if (!isLoadingStarted) return "PULL TO START";
       if (pct >= 100) return "SYSTEM READY";
       if (pct >= 86) return "COMPILING EXPERIENCE";
       if (pct >= 56) return "CALIBRATING INTERFACE";
@@ -214,7 +214,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const clamped = Math.round(exact);
       const padded = String(clamped).padStart(2, "0");
       if (percentNumEl) percentNumEl.textContent = padded;
-      if (subMetricEl) subMetricEl.textContent = `${padded} / 100`;
       if (progressFillEl) progressFillEl.style.width = `${exact.toFixed(2)}%`;
       if (progressBarEl) progressBarEl.setAttribute("aria-valuenow", String(clamped));
       if (statusTextEl) {
@@ -225,55 +224,300 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
+    // Interactive spring state for both HIRE ME button and Hand
+    let btnOffsetX = 0;
+    let btnOffsetY = 0;
+    let btnVelX = 0;
+    let btnVelY = 0;
+    let handOffsetX = 0;
+    let handOffsetY = 0;
+    let handVelX = 0;
+    let handVelY = 0;
+
+    let activeTarget = null; // "btn" | "hand" | null
+    let movedDrag = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let startOffsetX = 0;
+    let startOffsetY = 0;
+    let springRafId = null;
+    let lastSpringTime = 0;
+
+    const updateThreads = () => {
+      if (!introStage || !pinchDot || !hireMeBtn) return;
+      const stageRect = introStage.getBoundingClientRect();
+      const pinchRect = pinchDot.getBoundingClientRect();
+      const btnRect = hireMeBtn.getBoundingClientRect();
+
+      const x2 = btnRect.left - stageRect.left + 8;
+      const y2 = btnRect.top + btnRect.height * 0.5 - stageRect.top;
+
+      // Before caught, the rope hangs right beside HIRE ME; once caught, it attaches to the hand's pinch
+      const x1 = ropeCaught
+        ? pinchRect.left + pinchRect.width * 0.5 - stageRect.left
+        : x2 - 22;
+      const y1 = ropeCaught
+        ? pinchRect.top + pinchRect.height * 0.5 - stageRect.top
+        : y2 + 44;
+
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const pullMag = Math.hypot(btnOffsetX - handOffsetX, btnOffsetY - handOffsetY);
+      const tension = ropeCaught ? Math.min(1, Math.max(0, pullMag / 80)) : 0;
+      const sagBase = (1 - tension * 0.85) * Math.min(36, dist * 0.14);
+
+      const midX = (x1 + x2) * 0.5;
+      const midY = (y1 + y2) * 0.5;
+
+      if (thread1) thread1.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${midX.toFixed(1)} ${(midY + sagBase * 0.45).toFixed(1)} ${x2.toFixed(1)} ${(y2 - 12).toFixed(1)}`);
+      if (thread2) thread2.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${midX.toFixed(1)} ${(midY + sagBase * 0.95).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+      if (thread3) thread3.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${midX.toFixed(1)} ${(midY + sagBase * 1.45).toFixed(1)} ${x2.toFixed(1)} ${(y2 + 12).toFixed(1)}`);
+    };
+
+    const renderActors = () => {
+      if (hireMeBtn) {
+        hireMeBtn.style.transform = `translate3d(${btnOffsetX.toFixed(2)}px, ${btnOffsetY.toFixed(2)}px, 0)`;
+      }
+      if (handWrap) {
+        const effectiveHandX = handOffsetX + btnOffsetX * 0.14;
+        const effectiveHandY = handOffsetY + btnOffsetY * 0.08;
+        handWrap.style.transform = `translate3d(${effectiveHandX.toFixed(2)}px, ${effectiveHandY.toFixed(2)}px, 0)`;
+      }
+      updateThreads();
+    };
+
+    const stepSpring = (now) => {
+      if (activeTarget || isDismissed) {
+        springRafId = null;
+        return;
+      }
+      const dt = lastSpringTime ? Math.min((now - lastSpringTime) / 1000, 0.032) : 1 / 60;
+      lastSpringTime = now;
+
+      const stiffness = 240;
+      const damping = 14;
+
+      btnVelX += ((0 - btnOffsetX) * stiffness - btnVelX * damping) * dt;
+      btnVelY += ((0 - btnOffsetY) * stiffness - btnVelY * damping) * dt;
+      btnOffsetX += btnVelX * dt;
+      btnOffsetY += btnVelY * dt;
+
+      handVelX += ((0 - handOffsetX) * stiffness - handVelX * damping) * dt;
+      handVelY += ((0 - handOffsetY) * stiffness - handVelY * damping) * dt;
+      handOffsetX += handVelX * dt;
+      handOffsetY += handVelY * dt;
+
+      renderActors();
+
+      const stillMoving =
+        Math.abs(btnOffsetX) > 0.15 || Math.abs(btnOffsetY) > 0.15 ||
+        Math.abs(btnVelX) > 1.5 || Math.abs(btnVelY) > 1.5 ||
+        Math.abs(handOffsetX) > 0.15 || Math.abs(handOffsetY) > 0.15 ||
+        Math.abs(handVelX) > 1.5 || Math.abs(handVelY) > 1.5;
+
+      if (stillMoving) {
+        springRafId = requestAnimationFrame(stepSpring);
+      } else {
+        btnOffsetX = 0; btnOffsetY = 0; btnVelX = 0; btnVelY = 0;
+        handOffsetX = 0; handOffsetY = 0; handVelX = 0; handVelY = 0;
+        lastSpringTime = 0;
+        renderActors();
+        springRafId = null;
+      }
+    };
+
+    const ensureSpring = () => {
+      if (!springRafId && !prefersReducedMotion) {
+        lastSpringTime = performance.now();
+        springRafId = requestAnimationFrame(stepSpring);
+      }
+    };
+
     const dismissIntro = () => {
       if (isDismissed) return;
       isDismissed = true;
       renderProgress(100);
-      introOverlay.classList.add("is-completing");
+      if (prefersReducedMotion) {
+        introOverlay.classList.add("is-done");
+        document.body.classList.remove("intro-locked");
+        return;
+      }
+      introOverlay.classList.add("is-warping");
       setTimeout(() => {
         introOverlay.classList.add("is-done");
         document.body.classList.remove("intro-locked");
-      }, 220);
+      }, 560);
     };
 
-    if (skipIntroBtn) {
-      skipIntroBtn.addEventListener("click", dismissIntro);
-    }
+    const startLoadingSequence = () => {
+      if (isLoadingStarted || isDismissed) return;
+      isLoadingStarted = true;
+      if (prefersReducedMotion) {
+        dismissIntro();
+        return;
+      }
 
-    if (prefersReducedMotion) {
-      renderProgress(100);
-      setTimeout(dismissIntro, 180);
-    } else {
-      let lastTickTime = startTime;
+      const loadStart = performance.now();
+      const loadDuration = 1350;
+      let lastTickTime = loadStart;
+
       const tick = (now) => {
         if (isDismissed) return;
         const dt = Math.min((now - lastTickTime) / 1000, 0.05);
         lastTickTime = now;
 
-        const elapsed = now - startTime;
-        const t = Math.min(1, elapsed / minDuration);
-        // Smooth ease-out curve from 1 to 96, then finish to 100 once loaded
+        const elapsed = now - loadStart;
+        const t = Math.min(1, elapsed / loadDuration);
         const eased = 1 - Math.pow(1 - t, 3);
-        const readyToFinish = (pageLoaded && elapsed >= minDuration) || elapsed >= maxHoldTime;
-        const target = readyToFinish ? 100 : 1 + eased * 95;
+        const target = t >= 1 ? 100 : 1 + eased * 97;
 
-        const lerpSpeed = readyToFinish ? 12 : 8.5;
+        const lerpSpeed = t >= 1 ? 15 : 10;
         currentProgress += (target - currentProgress) * (1 - Math.exp(-lerpSpeed * dt));
-        if (readyToFinish && currentProgress >= 99.5) {
+        if (t >= 1 && currentProgress >= 99.4) {
           currentProgress = 100;
         }
 
         renderProgress(currentProgress);
 
         if (currentProgress >= 100) {
-          setTimeout(dismissIntro, 240);
+          setTimeout(dismissIntro, 180);
           return;
         }
         requestAnimationFrame(tick);
       };
 
-      renderProgress(1);
       requestAnimationFrame(tick);
+    };
+
+    const beginDrag = (target, el, e) => {
+      if (isEntering || isLoadingStarted || isDismissed) return;
+      e.preventDefault();
+      activeTarget = target;
+      movedDrag = false;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      startOffsetX = target === "btn" ? btnOffsetX : handOffsetX;
+      startOffsetY = target === "btn" ? btnOffsetY : handOffsetY;
+      btnVelX = 0; btnVelY = 0;
+      handVelX = 0; handVelY = 0;
+      el.classList.add("is-dragging");
+      if (introStage) introStage.classList.add("is-pulling");
+      if (el.setPointerCapture) {
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+    };
+
+    if (hireMeBtn) {
+      hireMeBtn.addEventListener("pointerdown", (e) => beginDrag("btn", hireMeBtn, e));
+    }
+    if (handWrap) {
+      handWrap.addEventListener("pointerdown", (e) => beginDrag("hand", handWrap, e));
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (!activeTarget) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (Math.hypot(dx, dy) > 6) movedDrag = true;
+
+      if (activeTarget === "btn") {
+        btnOffsetX = Math.max(-45, Math.min(130, startOffsetX + dx * 0.72));
+        btnOffsetY = Math.max(-65, Math.min(65, startOffsetY + dy * 0.72));
+      } else {
+        handOffsetX = Math.max(-110, Math.min(45, startOffsetX + dx * 0.72));
+        handOffsetY = Math.max(-55, Math.min(55, startOffsetY + dy * 0.72));
+      }
+      renderActors();
+    });
+
+    const releaseDrag = () => {
+      if (!activeTarget) return;
+      const released = activeTarget;
+      activeTarget = null;
+      if (hireMeBtn) hireMeBtn.classList.remove("is-dragging");
+      if (handWrap) handWrap.classList.remove("is-dragging");
+      if (introStage) introStage.classList.remove("is-pulling");
+
+      const pullDistance = released === "btn"
+        ? Math.hypot(btnOffsetX, btnOffsetY)
+        : Math.hypot(handOffsetX, handOffsetY);
+
+      if (!movedDrag || pullDistance >= 36) {
+        // Snap spring back and start the 1-100% count before opening
+        if (!movedDrag) {
+          if (released === "btn") btnVelX = 420;
+          else handVelX = -380;
+        }
+        ensureSpring();
+        startLoadingSequence();
+      } else {
+        ensureSpring();
+      }
+    };
+
+    window.addEventListener("pointerup", releaseDrag);
+    window.addEventListener("pointercancel", releaseDrag);
+
+    if (skipIntroBtn) {
+      skipIntroBtn.addEventListener("click", dismissIntro);
+    }
+
+    window.addEventListener("resize", updateThreads, { passive: true });
+    renderProgress(1);
+
+    if (isEntering && handWrap) {
+      const enterStart = performance.now();
+      const reachDuration = 640;
+      const pullBackDuration = 440;
+      const startX = -Math.min(420, window.innerWidth * 0.45);
+      // Measure exact gap so the hand's pinch reaches right up close to HIRE ME
+      let reachTargetX = Math.min(260, window.innerWidth * 0.25);
+      if (pinchDot && hireMeBtn) {
+        const pinchR = pinchDot.getBoundingClientRect();
+        const btnR = hireMeBtn.getBoundingClientRect();
+        const gap = btnR.left - (pinchR.left + pinchR.width * 0.5);
+        if (gap > 20) reachTargetX = gap - 18;
+      }
+      handOffsetX = startX;
+      renderActors();
+
+      const stepEntrance = (now) => {
+        if (isDismissed) return;
+        const elapsed = now - enterStart;
+
+        if (elapsed < reachDuration) {
+          // Hand slides in from left and reaches toward HIRE ME to catch the rope
+          const p = Math.min(1, elapsed / reachDuration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          handOffsetX = startX + (reachTargetX - startX) * eased;
+        } else {
+          if (!ropeCaught) {
+            ropeCaught = true;
+            btnVelX = -120;
+            if (introStage) introStage.classList.add("is-pulling");
+            setTimeout(() => {
+              if (introStage && !activeTarget) introStage.classList.remove("is-pulling");
+            }, 260);
+          }
+          // Hand pulls back to rest position holding the rope
+          const pBack = Math.min(1, (elapsed - reachDuration) / pullBackDuration);
+          const easedBack = 1 - Math.pow(1 - pBack, 3);
+          handOffsetX = reachTargetX * (1 - easedBack);
+        }
+
+        renderActors();
+
+        if (elapsed < reachDuration + pullBackDuration) {
+          requestAnimationFrame(stepEntrance);
+        } else {
+          handOffsetX = 0;
+          isEntering = false;
+          ensureSpring();
+        }
+      };
+
+      requestAnimationFrame(stepEntrance);
+    } else {
+      requestAnimationFrame(updateThreads);
     }
   }
 

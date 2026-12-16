@@ -19,7 +19,7 @@
       document.documentElement.setAttribute("data-theme", "light");
     }
   </script>
-  <link rel="stylesheet" href="02-css/editorial.css?v=6">
+  <link rel="stylesheet" href="02-css/editorial.css?v=9">
   <link rel="stylesheet" href="05-components/shaders/threeui.css">
 
   <!-- Three.js r128 (Required by ThreeUI WarpFieldBackground) -->
@@ -46,65 +46,73 @@
   <div id="editorial-cursor" class="editorial-cursor" aria-hidden="true"></div>
 
   <!-- ======================================================================
-       INTRO OVERLAY (1 - 100% PREMIUM PRELOADER)
+       INTRO OVERLAY ("PULL ME INTO YOUR TEAM" + 1-100% LOADER)
        ====================================================================== -->
-  <div id="intro-overlay" role="dialog" aria-label="Portfolio Loading" aria-modal="true">
-    <div class="intro-ambient-glow" aria-hidden="true"></div>
-    <div class="intro-grid-overlay" aria-hidden="true"></div>
-
-    <div class="intro-floating-bits" aria-hidden="true">
-      <span class="intro-bit" style="top: 14%; left: 10%;">010101</span>
-      <span class="intro-bit" style="top: 24%; right: 14%;">const dev = "Rudra";</span>
-      <span class="intro-bit" style="bottom: 26%; left: 14%;">return 0;</span>
-      <span class="intro-bit" style="bottom: 18%; right: 12%;">OpenCV // Python</span>
-      <span class="intro-bit" style="top: 52%; left: 6%;">&lt;/&gt;</span>
-      <span class="intro-bit" style="top: 48%; right: 8%;">0100011E</span>
+  <div id="intro-overlay" role="dialog" aria-label="Portfolio Intro" aria-modal="true">
+    <div class="intro-stage-top">
+      <div class="intro-pull-headline">
+        <span class="intro-pull-bold">PULL IT</span>
+      </div>
+      <button id="intro-skip-btn" class="intro-skip-btn" type="button">SKIP →</button>
     </div>
 
-    <div class="intro-top-meta" aria-hidden="true">
-      <span class="intro-meta-pill">
-        <span class="intro-pulse-dot"></span>
-        <span>PORTFOLIO // v2.6</span>
-      </span>
-      <span class="intro-meta-code">INIT::SYS_BOOT</span>
-    </div>
+    <div id="intro-interactive-stage" class="intro-interactive-stage">
+      <!-- Dynamic elastic threads connecting hand pinch to HIRE ME button -->
+      <svg id="intro-threads-svg" class="intro-threads-svg" aria-hidden="true">
+        <path id="intro-thread-1" class="intro-thread" d="" fill="none" />
+        <path id="intro-thread-2" class="intro-thread" d="" fill="none" />
+        <path id="intro-thread-3" class="intro-thread" d="" fill="none" />
+      </svg>
 
-    <div class="intro-center">
-      <div class="intro-wordmark">
-        <span>RUDRA</span>
-        <span class="intro-slash">&lt;/&gt;</span>
-        <span>CODES</span>
+      <!-- Illustrated suited arm & pinching hand -->
+      <div id="intro-hand-wrap" class="intro-hand-wrap" aria-hidden="true">
+        <svg class="intro-hand-svg" viewBox="0 0 420 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Suit sleeve -->
+          <path d="M0 44 L152 34 L162 162 L0 176 Z" fill="#141416" />
+          <path d="M0 44 L152 34 L154 54 L0 64 Z" fill="#232327" opacity="0.65" />
+          <!-- White shirt cuff -->
+          <path d="M148 36 L184 34 L194 158 L158 160 Z" fill="#FFFFFF" stroke="#1E1E22" stroke-width="2" />
+          <circle cx="170" cy="60" r="3.5" fill="#18181B" />
+          <!-- Hand base & palm -->
+          <path d="M184 52 C214 40 250 38 282 44 C300 47 328 52 344 60 C351 64 350 73 341 74 C324 75 304 71 290 70 C316 74 348 80 362 88 C369 92 367 101 357 102 C336 102 310 96 292 94 C314 100 342 108 352 116 C358 121 354 129 345 129 C325 128 302 120 284 116 C300 124 316 135 322 142 C327 148 320 156 310 154 C292 150 272 138 256 132 C240 126 218 134 192 140 Z" fill="#EFEAE0" stroke="#262523" stroke-width="2" stroke-linejoin="round" />
+          <!-- Thumb & pinch fold -->
+          <path d="M214 122 C238 110 268 114 294 128 C306 134 314 143 310 150 C306 156 292 154 278 147 C258 137 238 136 218 140" fill="#E8E1D3" stroke="#262523" stroke-width="2" stroke-linecap="round" />
+          <!-- Subtle knuckle / finger crease lines -->
+          <path d="M276 58 C280 56 286 56 290 58" stroke="#262523" stroke-width="1.4" stroke-linecap="round" opacity="0.55" />
+          <path d="M286 84 C291 82 297 82 301 84" stroke="#262523" stroke-width="1.4" stroke-linecap="round" opacity="0.55" />
+          <path d="M282 108 C287 106 293 106 297 108" stroke="#262523" stroke-width="1.4" stroke-linecap="round" opacity="0.55" />
+          <!-- Pinch anchor marker -->
+          <circle id="intro-pinch-dot" cx="316" cy="145" r="3" fill="#18181B" />
+        </svg>
       </div>
 
-      <div class="intro-loader-block">
-        <div class="intro-counter-row">
-          <div class="intro-counter-wrap">
-            <span id="intro-percent-num" class="intro-percent-num">01</span>
-            <span class="intro-percent-sign">%</span>
-          </div>
-          <div class="intro-status-wrap">
-            <span id="intro-status-text" class="intro-status-text">INITIALIZING KERNEL</span>
-            <span id="intro-sub-metric" class="intro-sub-metric">01 / 100</span>
-          </div>
-        </div>
+      <!-- Draggable / Clickable HIRE ME Pill -->
+      <div class="intro-hire-zone">
+        <button id="hire-me-btn" class="intro-hire-btn" type="button">
+          <span class="intro-hire-title">HIRE ME</span>
+          <span class="intro-hire-sub">Pull hand or button</span>
+        </button>
+      </div>
+    </div>
 
+    <!-- Bottom 1-100% Loader & Meta -->
+    <div class="intro-stage-bottom">
+      <div class="intro-loader-inline">
+        <div class="intro-loader-meta">
+          <span id="intro-status-text" class="intro-status-text">PULL TO START</span>
+          <span class="intro-counter-inline">
+            <span id="intro-percent-num">01</span><span>%</span>
+          </span>
+        </div>
         <div class="intro-progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1" id="intro-progressbar">
-          <div id="intro-progress-fill" class="intro-progress-fill">
-            <span class="intro-progress-glow"></span>
-          </div>
+          <div id="intro-progress-fill" class="intro-progress-fill"></div>
         </div>
       </div>
-
-      <div class="intro-sub-tags">
-        <span>PYTHON</span>
-        <span>WEB DEV</span>
-        <span>COMPUTER VISION</span>
+      <div class="intro-bottom-links">
+        <span>RUDRA PRATAP SHRIVASTAVA</span>
+        <span>PYTHON · WEB DEV · COMPUTER VISION</span>
       </div>
-
-      <button id="intro-skip-btn" class="intro-skip-btn" type="button">SKIP INTRO →</button>
     </div>
-
-    <div class="intro-curtain-edge" aria-hidden="true"></div>
   </div>
 
   <!-- ======================================================================
@@ -794,6 +802,6 @@
   <!-- Scripts -->
   <script src="03-js/warp-field.js?v=2"></script>
   <script src="03-js/project-lab.js"></script>
-  <script src="03-js/editorial.js?v=5"></script>
+  <script src="03-js/editorial.js?v=12"></script>
 </body>
 </html>
